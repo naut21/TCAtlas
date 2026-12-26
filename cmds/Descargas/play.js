@@ -38,7 +38,11 @@ export default {
       if (!result?.dl_url) throw new Error("Sin URL de descarga.")
 
       const res = await fetch(result.dl_url, {
-        headers: { Referer: "https://rapidapi.com/" },
+        headers: {
+          Referer: "https://rapidapi.com/",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        },
+        redirect: "follow",
         signal: AbortSignal.timeout(180000)
       })
       if (!res.ok) throw new Error(`Error al descargar audio (HTTP ${res.status}).`)

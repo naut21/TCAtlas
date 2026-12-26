@@ -12,7 +12,7 @@ export default {
     if (!input) {
       m.react("🍂").catch(() => {})
       return sock.sendMessage(msg.chat, {
-        text: `🌾 *Ingresa el nombre de una canción o la URL de un vídeo de YouTube para realizar la descarga.*`
+        text: "🌾 *Ingresa el nombre de una canción o la URL de un vídeo de YouTube para realizar la descarga.*"
       }, { quoted: msg.raw })
     }
 
@@ -34,13 +34,22 @@ export default {
         caption: info
       }, { quoted: msg.raw })
 
-      const result = await api.dl.ytdl(video.url, "audio", "128kbps")
-      const title = result.title || video.title || "audio"
+      const result = await api.dl.ytmp3v2(video.url)
+      if (!result?.dl_url) throw new Error("Sin URL de descarga.")
+
+      const res = await fetch(result.dl_url, {
+        headers: { Referer: "https://rapidapi.com/" },
+        signal: AbortSignal.timeout(180000)
+      })
+      if (!res.ok) throw new Error(`Error al descargar audio (HTTP ${res.status}).`)
+
+      const audio = Buffer.from(await res.arrayBuffer())
+      if (!audio.length) throw new Error("Archivo vacío.")
 
       await sock.sendMessage(msg.chat, {
-        audio: { url: result.dl_url },
+        audio,
         mimetype: "audio/mpeg",
-        fileName: `${title}.mp3`
+        fileName: `${result.title || video.title || "audio"}.mp3`
       }, { quoted: msg.raw })
       m.react("✅").catch(() => {})
     } catch (e) {

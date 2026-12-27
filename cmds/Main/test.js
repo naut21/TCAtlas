@@ -1,6 +1,6 @@
 import axios from "axios"
 import sharp from "sharp"
-import { proto, generateWAMessageFromContent } from "@whiskeysockets/baileys"
+import { generateWAMessageFromContent } from "@whiskeysockets/baileys"
 import { config } from "../../config.js"
 
 const categoryIcons = {
@@ -82,37 +82,16 @@ async function sendLocationMenu(sock, msg, caption, mentions = []) {
   const thumbnail = await getThumbnail(botImage)
 
   const message = generateWAMessageFromContent(msg.chat, {
-    viewOnceMessage: {
-      message: {
-        buttonsMessage: proto.Message.ButtonsMessage.create({
-          locationMessage: {
-            degreesLatitude: -9.09999262999,
-            degreesLongitude: 199.99963118999,
-            name: "",
-            address: "",
-            jpegThumbnail: thumbnail
-          },
-          contentText: caption,
-          buttons: [],
-          headerType: 6,
-          ...(mentions.length ? { contextInfo: { mentionedJid: mentions } } : {})
-        })
-      }
+    liveLocationMessage: {
+      degreesLatitude: 0,
+      degreesLongitude: 0,
+      caption,
+      jpegThumbnail: thumbnail,
+      ...(mentions.length ? { contextInfo: { mentionedJid: mentions } } : {})
     }
-  }, { quoted: msg.raw })
+  }, { userJid: sock.user?.id, quoted: msg.raw })
 
-  return sock.relayMessage(msg.chat, message.message, {
-    messageId: message.key.id,
-    additionalNodes: [{
-      tag: "biz",
-      attrs: {},
-      content: [{
-        tag: "interactive",
-        attrs: { type: "native_flow", v: "1" },
-        content: [{ tag: "native_flow", attrs: { v: "9", name: "mixed" } }]
-      }]
-    }]
-  })
+  return sock.relayMessage(msg.chat, message.message, { messageId: message.key.id })
 }
 
 async function getThumbnail(url) {
@@ -120,7 +99,7 @@ async function getThumbnail(url) {
   const { data } = await axios.get(url, { responseType: "arraybuffer", timeout: 15000 })
   const buffer = await sharp(Buffer.from(data))
     .resize(300, 300, { fit: "contain", background: "#000000" })
-    .jpeg({ quality: 100, chromaSubsampling: "4:4:4" })
+    .jpeg({ quality: 90, chromaSubsampling: "4:4:4" })
     .toBuffer()
   thumbCache = { url, buffer }
   return buffer

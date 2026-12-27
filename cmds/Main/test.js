@@ -17,7 +17,7 @@ const readMore = String.fromCharCode(8206).repeat(600)
 let thumbCache = { url: null, buffer: null }
 
 export default {
-  command: ["test],
+  command: ["test"],
   help: ["ts"],
   desc: ["Muestra todos los comandos disponibles."],
   usage: "[categoría]",

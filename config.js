@@ -1,6 +1,6 @@
 export const config = {
   bot_name: "▸ 𝚃𝙲 // 𝙰𝚃𝙻𝙰𝚂",
-  bot_image: "https://patiu.giize.com/l.jpeg",
+  bot_image: "https://files.sylphyy.xyz/d/image?key=176332d7bfbe2ecd",
   api_key: "Atlass",
   creator: ["5212431268546", "50498273976"],
   messages: {

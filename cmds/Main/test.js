@@ -1,6 +1,6 @@
 import axios from "axios"
 import sharp from "sharp"
-import { generateWAMessageFromContent } from "@whiskeysockets/baileys"
+import { generateWAMessageFromContent } from "baileys"
 import { config } from "../../config.js"
 
 const categoryIcons = {

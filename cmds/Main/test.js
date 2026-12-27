@@ -1,6 +1,5 @@
 import axios from "axios"
 import sharp from "sharp"
-import { generateWAMessageFromContent } from "baileys"
 import { config } from "../../config.js"
 
 const categoryIcons = {
@@ -18,7 +17,7 @@ let thumbCache = { url: null, buffer: null }
 
 export default {
   command: ["test"],
-  help: ["ts"],
+  help: ["test"],
   desc: ["Muestra todos los comandos disponibles."],
   usage: "[categoría]",
   run: async ({ m, msg, sock, args, usedPrefix = "." }) => {
@@ -74,24 +73,21 @@ export default {
     const gapLen = Math.max(0, Math.min(600, 1000 - header.length - footer.length - 4))
     const menu = `${header}\n${readMore.slice(0, gapLen)}\n${footer}`.trim()
 
-    await sendLocationMenu(sock, msg, menu, [msg.sender])
+    await sendLocationMenu(sock, msg, menu)
   }
 }
 
-async function sendLocationMenu(sock, msg, caption, mentions = []) {
-  const thumbnail = await getThumbnail(botImage)
-
-  const message = generateWAMessageFromContent(msg.chat, {
-    liveLocationMessage: {
+async function sendLocationMenu(sock, msg, text) {
+  const jpegThumbnail = await getThumbnail(botImage)
+  return sock.sendMessage(msg.chat, {
+    location: {
       degreesLatitude: 0,
       degreesLongitude: 0,
-      caption,
-      jpegThumbnail: thumbnail,
-      ...(mentions.length ? { contextInfo: { mentionedJid: mentions } } : {})
+      name: botName,
+      address: text,
+      jpegThumbnail
     }
-  }, { userJid: sock.user?.id, quoted: msg.raw })
-
-  return sock.relayMessage(msg.chat, message.message, { messageId: message.key.id })
+  }, { quoted: msg.raw })
 }
 
 async function getThumbnail(url) {

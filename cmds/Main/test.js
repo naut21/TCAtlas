@@ -1,4 +1,3 @@
-import axios from "axios"
 import sharp from "sharp"
 import { config } from "../../config.js"
 
@@ -92,8 +91,9 @@ async function sendLocationMenu(sock, msg, text) {
 
 async function getThumbnail(url) {
   if (thumbCache.url === url && thumbCache.buffer) return thumbCache.buffer
-  const { data } = await axios.get(url, { responseType: "arraybuffer", timeout: 15000 })
-  const buffer = await sharp(Buffer.from(data))
+  const res = await fetch(url, { signal: AbortSignal.timeout(15000) })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const buffer = await sharp(Buffer.from(await res.arrayBuffer()))
     .resize(300, 300, { fit: "contain", background: "#000000" })
     .jpeg({ quality: 90, chromaSubsampling: "4:4:4" })
     .toBuffer()

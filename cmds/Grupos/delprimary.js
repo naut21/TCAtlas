@@ -1,3 +1,5 @@
+if (!globalThis.hasSub) await import("../../lib/subbot.js")
+
 export default {
   command: ["delprimary"],
   help: ["Delprimary"],
@@ -5,6 +7,8 @@ export default {
   group: true,
   admin: true,
   run: async ({ m }) => {
+    if (!claim(m.id)) return
+
     if (!primary.del(m.chat)) {
       return m.reply("🍂 Este grupo no tiene un bot primario establecido.")
     }

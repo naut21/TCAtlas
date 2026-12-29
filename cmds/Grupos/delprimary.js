@@ -1,0 +1,14 @@
+export default {
+  command: ["delprimary"],
+  help: ["Delprimary"],
+  desc: ["Quita el bot primario del grupo."],
+  group: true,
+  admin: true,
+  run: async ({ m }) => {
+    if (!primary.del(m.chat)) {
+      return m.reply("🍂 Este grupo no tiene un bot primario establecido.")
+    }
+    m.react("✅").catch(() => {})
+    await m.reply("🌿 Bot primario eliminado. Ahora todos los bots pueden responder en este grupo.")
+  }
+}

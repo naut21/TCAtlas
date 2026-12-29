@@ -8,7 +8,7 @@ export default {
   group: true,
   admin: true,
   run: async ({ m, sock, groupMetadata }) => {
-    if (!claim(m.id)) return
+    if (globalThis.claim && !claim(m.id)) return
 
     const me = botJid(sock)
     if (me && !conns.has(me)) {

@@ -1,14 +1,6 @@
-import makeWASocket, {
-  Browsers,
+import {
   DisconnectReason,
   bytesToCrockford,
-  defaultReconnectPolicy,
-  isJidBroadcast,
-  jidNormalizedUser,
-  makeCacheableSignalKeyStore,
-  normalizeMessageContent,
-  proto,
-  toNumber,
   useMultiFileAuthState,
   useSqliteAuthState
 } from "baileys"
@@ -22,9 +14,11 @@ import chalk from "chalk"
 import boxen from "boxen"
 import figlet from "figlet"
 import gradient from "gradient-string"
-import { handle, load, matchCommand } from "./lib/handler.js"
-import { extractText, serialize } from "./lib/serialize.js"
-import { close as closeCache, get, save, watch } from "./lib/cache.js"
+import { load } from "./lib/handler.js"
+import { close as closeCache } from "./lib/cache.js"
+import { closeDb } from "./lib/db.js"
+import { createSocket } from "./lib/socket.js"
+import { closeSubs, restoreSubs } from "./lib/subbot.js"
 import { logger } from "./lib/logger.js"
 import { config } from "./config.js"
 process.env.TMPDIR = './temp';
@@ -34,44 +28,8 @@ const authDb = path.join(sessionDir, "auth.sqlite")
 const qrFile = path.join(root, "qr.png")
 const qrTmp = path.join(root, "qr.png.tmp")
 
-const ALLOWED_SYNC = new Set([
-  proto.HistorySync.HistorySyncType.INITIAL_BOOTSTRAP,
-  proto.HistorySync.HistorySyncType.NON_BLOCKING_DATA,
-  proto.HistorySync.HistorySyncType.PUSH_NAME
-])
 const FATAL_RESET = new Set([DisconnectReason.loggedOut, DisconnectReason.multideviceMismatch])
 const FATAL_STOP = new Set([DisconnectReason.connectionReplaced, DisconnectReason.forbidden])
-
-function makeCache(max, ttlMs = 0) {
-  const map = new Map()
-  const read = (key) => {
-    const entry = map.get(key)
-    if (!entry) return undefined
-    if (ttlMs && entry.exp < Date.now()) { map.delete(key); return undefined }
-    return entry.val
-  }
-  const write = (key, val) => {
-    map.set(key, { val, exp: ttlMs ? Date.now() + ttlMs : 0 })
-    if (map.size > max) map.delete(map.keys().next().value)
-  }
-  return {
-    get: read,
-    set: write,
-    del: (key) => map.delete(key),
-    mget: (keys) => Object.fromEntries(keys.map((k) => [k, read(k)]).filter(([, v]) => v !== undefined)),
-    mset: (entries) => { for (const { key, value } of entries) write(key, value) },
-    flushAll: () => map.clear()
-  }
-}
-
-const seen = new Set()
-const groups = makeCache(500, 30 * 60 * 1000)
-const pendingGroups = new Map()
-const signalKeyCache = makeCache(4000, 30 * 60 * 1000)
-const userDevicesCache = makeCache(2000, 30 * 60 * 1000)
-const msgRetryCounterCache = makeCache(1000, 60 * 60 * 1000)
-const mediaCache = makeCache(150, 60 * 60 * 1000)
-const silent = { level: "silent", info() {}, warn() {}, error() {}, debug() {}, trace() {}, fatal() {}, child() { return silent } }
 
 let sock
 let session
@@ -81,6 +39,7 @@ let starting = false
 let shuttingDown = false
 let pairingRequested = false
 let warmedUp = false
+let subsRestored = false
 
 async function openSession() {
   try { session?.close?.() } catch {}
@@ -155,53 +114,6 @@ function formatPhone(jid) {
   return `+${digits.startsWith("52") ? "52 " : ""}${(rest.match(/.{3}/g) || []).join(" ")}`.trim()
 }
 
-function getGroup(jid) {
-  const cached = groups.get(jid)
-  if (cached) return cached
-  if (pendingGroups.has(jid)) return pendingGroups.get(jid)
-
-  const req = sock.groupMetadata(jid)
-    .then((data) => { if (data?.id) groups.set(data.id, data); return data })
-    .catch(() => undefined)
-    .finally(() => pendingGroups.delete(jid))
-  pendingGroups.set(jid, req)
-  return req
-}
-
-async function onGroupParticipants({ id, action, participants } = {}) {
-  if (!id || !["add", "remove", "leave"].includes(action)) return
-  groups.del(id)
-  const template = action === "add" ? config.messages.welcome : config.messages.bye
-  try {
-    const meta = await getGroup(id)
-    for (const entry of Array.isArray(participants) ? participants : []) {
-      const rawJid = typeof entry === "string" ? entry : (entry?.phoneNumber || entry?.jid || entry?.id || entry?.lid || "")
-      if (!rawJid) continue
-      const mention = jidNormalizedUser(rawJid)
-      const text = template
-        .replace(/@user/g, `@${mention.split("@")[0]}`)
-        .replace(/@group/g, meta?.subject || meta?.name || id)
-        .replace(/@desc/g, meta?.description || "")
-      await sock.sendMessage(id, { text, mentions: [mention] })
-    }
-  } catch (error) {
-    logger.error(`Error en bienvenida/despedida: ${error?.message || error}`)
-  }
-}
-
-async function onMessage(raw) {
-  if (!raw.message || Date.now() - toNumber(raw.messageTimestamp) * 1000 > 60000) return
-  const id = raw.key?.id
-  if (!id || seen.has(id)) return
-  seen.add(id)
-  if (seen.size > 500) seen.delete(seen.values().next().value)
-
-  const normalized = normalizeMessageContent(raw.message)
-  const matched = matchCommand(extractText(normalized))
-  if (!matched) return
-  await handle(serialize(raw, sock, 0, normalized), sock, matched)
-}
-
 async function teardownSocket() {
   const current = sock
   sock = undefined
@@ -251,6 +163,10 @@ function registerEvents() {
         warmedUp = true
         sock.fetchPrivacySettings().catch(() => {})
         sock.groupFetchAllParticipating().catch(() => {})
+        if (!subsRestored) {
+          subsRestored = true
+          restoreSubs().catch((e) => logger.error(e?.message || String(e)))
+        }
       }
     }
 
@@ -261,24 +177,6 @@ function registerEvents() {
       logger.warn(`Conexión cerrada (código: ${code ?? "desconocido"}): ${lastDisconnect?.error?.message || "sin detalle"}`)
     }
   })
-
-  sock.ev.on("messages.upsert", ({ messages, type }) => {
-    if (type && type !== "notify") return
-    for (const msg of messages) {
-      onMessage(msg).catch((e) => logger.error(e?.message || String(e)))
-      queueMicrotask(() => save(msg))
-    }
-  })
-
-  const syncGroups = (updates) => {
-    for (const u of Array.isArray(updates) ? updates : [updates]) {
-      if (u?.participants) groups.set(u.id, u)
-      else if (u?.id) groups.del(u.id)
-    }
-  }
-  sock.ev.on("groups.upsert", syncGroups)
-  sock.ev.on("groups.update", syncGroups)
-  sock.ev.on("group-participants.update", onGroupParticipants)
 }
 
 async function start() {
@@ -312,34 +210,11 @@ async function start() {
     }
 
     pairingRequested = false
-    sock = makeWASocket({
-      auth: { creds: session.state.creds, keys: makeCacheableSignalKeyStore(session.state.keys, silent, signalKeyCache) },
-      logger: silent,
-      browser: method === "pairing" ? Browsers.macOS("Safari") : Browsers.ubuntu("Chrome"),
-      autoConnect: false,
-      reconnect: (info) => {
-        const delay = defaultReconnectPolicy(info)
-        if (delay === false) queueMicrotask(() => handleFinalClose(info.statusCode))
-        return delay
-      },
-      syncFullHistory: false,
-      shouldSyncHistoryMessage: ({ syncType }) => ALLOWED_SYNC.has(syncType),
-      shouldIgnoreJid: (jid) => isJidBroadcast(jid),
-      fireInitQueries: false,
-      markOnlineOnConnect: false,
-      emitOwnEvents: false,
-      enableRecentMessageCache: true,
-      enableAutoSessionRecreation: true,
-      generateHighQualityLinkPreview: false,
-      qrTimeout: 120000,
-      userDevicesCache,
-      msgRetryCounterCache,
-      mediaCache,
-      getMessage: async (key) => get(key.id)?.message,
-      cachedGroupMetadata: getGroup
+    sock = createSocket(session.state, {
+      main: true,
+      pairing: method === "pairing",
+      onEnd: ({ statusCode }) => handleFinalClose(statusCode)
     })
-
-    watch(sock)
     registerEvents()
     sock.connect().catch(() => {})
   } catch (error) {
@@ -355,9 +230,10 @@ async function shutdown(signal) {
   shuttingDown = true
   logger.warn(`Cerrando bot (${signal})...`)
   await removeQrImage()
-  await teardownSocket()
+  await Promise.all([teardownSocket(), closeSubs()])
   try { session?.close?.() } catch {}
   closeCache()
+  closeDb()
   process.exit(0)
 }
 

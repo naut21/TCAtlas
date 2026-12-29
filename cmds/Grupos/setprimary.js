@@ -1,3 +1,5 @@
+if (!globalThis.hasSub) await import("../../lib/subbot.js")
+
 export default {
   command: ["setprimary"],
   help: ["Setprimary"],
@@ -6,18 +8,29 @@ export default {
   group: true,
   admin: true,
   run: async ({ m, sock, groupMetadata }) => {
+    if (!claim(m.id)) return
+
+    const me = botJid(sock)
+    if (me && !conns.has(me)) {
+      sock.main ??= !sock.subId
+      conns.set(me, sock)
+    }
+
     const target = m.mentionedJid?.[0] || m.quoted?.sender
     if (!target) return m.reply("🍂 Menciona o responde al bot que quieres establecer como primario.")
 
     const botKey = findBot(target)
     if (!botKey) return m.reply("🍂 Ese usuario no es un bot conectado.")
-    if (!inGroup(groupMetadata, conns.get(botKey))) {
+
+    const targetBot = conns.get(botKey)
+    if (!inGroup(groupMetadata, targetBot)) {
       return m.reply("🍂 Ese bot no está en este grupo.")
     }
     if (primary.get(m.chat) === botKey) {
       return sock.sendMessage(m.chat, { text: `🌿 @${botKey.split("@")[0]} ya es el bot primario de este grupo.`, mentions: [botKey] }, { quoted: m.raw })
     }
 
+    targetBot?.groups?.add(m.chat)
     primary.set(m.chat, botKey)
     m.react("✅").catch(() => {})
     await sock.sendMessage(

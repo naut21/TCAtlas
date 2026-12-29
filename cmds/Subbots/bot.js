@@ -1,3 +1,5 @@
+if (!globalThis.hasSub) await import("../../lib/subbot.js")
+
 export default {
   command: ["bot", "boton", "botoff"],
   help: ["Bot"],

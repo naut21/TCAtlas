@@ -7,7 +7,7 @@ export default {
   group: true,
   admin: true,
   run: async ({ m }) => {
-    if (!claim(m.id)) return
+    if (globalThis.claim && !claim(m.id)) return
 
     if (!primary.del(m.chat)) {
       return m.reply("🍂 Este grupo no tiene un bot primario establecido.")

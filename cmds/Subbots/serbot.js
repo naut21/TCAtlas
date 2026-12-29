@@ -17,7 +17,7 @@ export default {
   desc: ["Vincula un sub-bot con código de emparejamiento.", "Vincula un sub-bot escaneando un código QR."],
   usage: ["[número]", ""],
   run: async ({ m, sock, command, text, usedPrefix = "." }) => {
-    if (m.isGroup && !claim(m.id)) return
+    if (m.isGroup && globalThis.claim && !claim(m.id)) return
 
     const pairing = command === "code"
     const p = usedPrefix || "."
@@ -34,8 +34,8 @@ export default {
       }
       id = arg
     } else {
-      id = await resolvePhone(m, sock)
-      if (pairing && !id) {
+      id = globalThis.resolvePhone ? await resolvePhone(m, sock) : digits(m.senderPn)
+      if (pairing && !/^[1-9]\d{7,14}$/.test(id)) {
         return m.reply(`🍂 No pude detectar tu número automáticamente. Ingrésalo así: \`${p}code 50493059810\``)
       }
       if (!id) id = digits(m.sender)

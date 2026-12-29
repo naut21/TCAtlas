@@ -3,6 +3,7 @@ export const config = {
   bot_image: "https://files.sylphyy.xyz/d/image?key=176332d7bfbe2ecd",
   api_key: "Atlass",
   creator: ["5212431268546", "50498273976"],
+  max_subbots: 30,
   messages: {
     creator: "Este comando solo puede ser utilizado por el creador.",
     welcome: "Hola @user bienvenido a @group: @desc",

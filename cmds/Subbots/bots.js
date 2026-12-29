@@ -5,7 +5,7 @@ export default {
   help: ["Bots"],
   desc: ["Muestra los bots y sub-bots conectados."],
   run: async ({ m, sock }) => {
-    if (m.isGroup && !claim(m.id)) return
+    if (globalThis.claim && !claim(m.id)) return
 
     const me = botJid(sock)
     if (me && !conns.has(me)) {

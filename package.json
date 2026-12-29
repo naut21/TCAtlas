@@ -10,10 +10,12 @@
   },
   "dependencies": {
     "baileys": "github:naut21/bugleys",
+    "baileys-voip": "^0.1.3",
     "boxen": "^9.0.0",
     "chalk": "^5.4.1",
     "figlet": "^1.13.2",
     "gradient-string": "^3.0.0",
+    "node-datachannel": "^0.33.7",
     "node-webpmux": "^3.1.7",
     "qrcode": "^1.5.4",
     "sharp": "^0.33.5",
@@ -21,6 +23,7 @@
   },
   "allowScripts": {
     "github:naut21/bugleys": true,
+    "node-datachannel": true,
     "protobufjs": true
   }
 }

@@ -26,7 +26,7 @@ export default {
 
     const limit = cf.max_subbots ?? 30
     const text =
-      "`乂 Bots Conectados` 🤖\n\n" +
+      "`乂 Bots Conectados` 🌳\n\n" +
       `- *Total ::* ${conns.size}\n` +
       `- *Sub-Bots ::* ${subCount()} / ${limit}\n\n` +
       (lines.length ? lines.join("\n") : "_Ninguno_") +

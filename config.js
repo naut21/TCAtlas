@@ -1,6 +1,8 @@
 export const config = {
   bot_name: "▸ 𝚃𝙲 // 𝙰𝚃𝙻𝙰𝚂",
   bot_image: "https://files.sylphyy.xyz/d/image?key=176332d7bfbe2ecd",
+  api: "https://sylphyy.xyz",
+  group: "https://chat.whatsapp.com/HEzprLJ2v5NI0imkAsg1kc",
   api_key: "Atlass",
   creator: ["5212431268546", "50498273976"],
   max_subbots: 30,

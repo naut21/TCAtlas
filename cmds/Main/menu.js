@@ -54,7 +54,7 @@ export default {
           return `-  *${name}*${usage}${desc}\n`
         }))
         .join("\n")
-      return `    乂 ${icon} \`${cat} cmds\` ${icon}\n\n${items}`
+      return `      乂 ${icon} \`${cat} cmds\` ${icon}\n\n${items}`
     }
 
     const body = categories.map(renderSection).join("\n\n")

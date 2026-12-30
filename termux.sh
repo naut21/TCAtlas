@@ -156,7 +156,7 @@ main() {
 
     if [ "$need_install" -eq 1 ]; then
       info "Instalando dependencias NPM..."
-      npm_config_allow_git=all npm install --no-audit --no-fund
+      GYP_DEFINES="android_ndk_path=''" npm_config_allow_git=all npm install --no-audit --no-fund
     fi
 
     status_box "$state_label" "${rev_label:-local}" "$node_ver"

@@ -1,87 +1,120 @@
+import { prepareWAMessageMedia } from "baileys"
 import { config } from "../../config.js"
 
-const categoryIcons = {
-  main: "🍵",
-  creator: "🍃",
-  descargas: "📤",
-  grupos: "🌳",
-  subbots: "🤖",
-  stickers: "🍦",
-  general: "📦"
-}
-
-const iconFor = (cat) => categoryIcons[cat.toLowerCase()] || "🌿"
+const btn = (name, params) => ({
+  name,
+  buttonParamsJson: JSON.stringify(params)
+})
 
 export default {
   command: ["menu", "help", "allmenu"],
   help: ["Menu"],
   desc: ["Muestra todos los comandos disponibles."],
-  usage: "[categoría]",
-  run: async ({ m, msg, sock, args, usedPrefix = "." }) => {
+  run: async ({ m, msg, sock, usedPrefix = "." }) => {
     m.react("🪴").catch(() => {})
-    const taguser = `@${String(msg.sender || "").split("@")[0].split(":")[0]}`
-    const uptime = clockString(process.uptime() * 1000)
-    const creators = [config.creator].flat().join(", ")
-    const categories = Object.keys(cmdsByCategory).sort((a, b) => {
-      if (a.toLowerCase() === "main") return -1
-      if (b.toLowerCase() === "main") return 1
-      return a.localeCompare(b)
-    })
 
-    const total = categories.reduce((sum, cat) => sum + cmdsByCategory[cat].reduce((n, c) => n + (c.help?.length || 0), 0), 0)
-    const renderSection = (cat) => {
-      const icon = iconFor(cat)
-      const items = cmdsByCategory[cat]
-        .filter((c) => c.help?.length)
-        .flatMap((c) => c.help.map((name, index) => {
-          const alias = ` ${name}`
-          const usageText = c.usage?.[index] || c.usage?.[0] || ""
-          const usage = usageText ? ` *${usageText}*` : ""
-          const descText = c.desc?.[index] ?? c.desc?.[0] ?? ""
-          const desc = descText ? `\n> _${descText}_` : ""
-          return `ර ׄ ${icon}˚ ${alias}${usage}${desc}`
-        }))
-        .join("\n")
-      return `𓂂𓏸  𐅹੭੭   *\`${cat}\`*   ${icon}✦\n${items}`
-    }
+    const sender = String(msg.sender || "")
+    const userTag = sender.split("@")[0].split(":")[0]
+    const creators = [config.creator]
+      .flat()
+      .map((c) => String(c).split("@")[0].split(":")[0].replace(/\D/g, ""))
+      .filter(Boolean)
+    const creatorJids = creators.map((n) => `${n}@s.whatsapp.net`)
+    const creatorList = creators.map((n) => `> @${n}`).join("\n")
 
-    const filter = args[0]?.toLowerCase()
-    if (filter) {
-      const match = categories.find((cat) => cat.toLowerCase() === filter)
-      if (!match) {
-        const list = categories.map((cat) => `ර ׄ ${iconFor(cat)}˚ ${usedPrefix}menu ${cat.toLowerCase()}`).join("\n")
-        return sock.sendMessage(msg.chat, {
-          text: `*[ ℹ️ ] La categoría \`${args[0]}\` no existe.*\n\n${list}`
-        }, { quoted: msg.raw })
+    const commands = Object.values(cmdsByCategory)
+      .flat()
+      .filter((c) => c.help?.length)
+
+    const items = commands
+      .flatMap((c) => c.help.map((name, i) => {
+        const usageText = c.usage?.[i] || c.usage?.[0] || ""
+        const usage = usageText ? ` *${usageText}*` : ""
+        const descText = c.desc?.[i] ?? c.desc?.[0] ?? ""
+        const desc = descText ? `\n> _${descText}_` : ""
+        return `ර ׄ 🌿˚ ${name}${usage}${desc}`
+      }))
+
+    const menu = `🪴 Hola @${userTag} soy ${config.bot_name}, ${getGreeting()} !
+- Uptime :: ${clockString(process.uptime() * 1000)}
+- Comands :: ${items.length}
+- Creators ::
+${creatorList}
+
+${items.join("\n")}`
+
+    const { imageMessage } = await prepareWAMessageMedia(
+      { image: { url: config.bot_image } },
+      { upload: sock.waUploadToServer }
+    )
+
+    await sock.relayMessage(
+      msg.chat,
+      {
+        interactiveMessage: {
+          header: {
+            title: "",
+            imageMessage,
+            hasMediaAttachment: true
+          },
+          body: { text: menu },
+          footer: { text: config.bot_name },
+          nativeFlowMessage: {
+            buttons: [
+              btn("quick_reply", {
+                display_text: "Estado del Bot",
+                id: `${usedPrefix}status`,
+                icon: "REVIEW"
+              }),
+              btn("cta_url", {
+                display_text: "Grupo Oficial",
+                url: config.group,
+                merchant_url: config.group,
+                icon: "PROMOTION"
+              }),
+              btn("cta_url", {
+                display_text: "Sylphy API",
+                url: api,
+                merchant_url: config.api,
+                webview_interaction: true,
+                icon: "DOCUMENT"
+              })
+            ],
+            messageParamsJson: JSON.stringify({
+              bottom_sheet: {
+                in_thread_buttons_limit: 0,
+                divider_indices: [1, 2],
+                list_title: config.bot_name,
+                button_title: "Click Here"
+              }
+            }),
+            messageVersion: 1
+          },
+          contextInfo: {
+            mentionedJid: [sender, ...creatorJids],
+            stanzaId: msg.raw.key.id,
+            participant: sender,
+            quotedMessage: msg.raw.message
+          }
+        }
+      },
+      {
+        additionalNodes: [{
+          tag: "biz",
+          attrs: {},
+          content: [{
+            tag: "interactive",
+            attrs: { type: "native_flow", v: "1" },
+            content: [{
+              tag: "native_flow",
+              attrs: { v: "9", name: "mixed" }
+            }]
+          }]
+        }]
       }
-
-      return sock.sendMessage(msg.chat, {
-        image: { url: botImage },
-        caption: `𓂂𓏸  𐅹੭੭  🍃 💎 🌟  ੭੭𐅹  𓏸𓂂\n\n${renderSection(match)}`
-      }, { quoted: msg.raw })
-    }
-
-    const body = categories.map(renderSection).join("\n\n")
-    const header = `𓂂𓏸  𐅹੭੭  🍃 💎 🌟  ੭੭𐅹  𓏸𓂂
-
-¡Hola, ${taguser}! Soy *${botName}* 🌿
-> › *Saludo:* ${getGreeting()}
-> › *Activo:* ${uptime}
-> › *Creadores:* ${creators}
-> › *Comandos:* ${total}`
-    const footer = `乂 ᴄᴏᴍᴀɴᴅᴏs 乂\n\n${body}`
-    const gapLen = Math.max(0, Math.min(600, 1000 - header.length - footer.length - 4))
-    const menu = `${header}\n${readMore.slice(0, gapLen)}\n${footer}`.trim()
-
-    await sock.sendMessage(msg.chat, {
-      image: { url: botImage },
-      caption: menu,
-      mentions: [msg.sender]
-    }, { quoted: msg.raw })
+    )
   }
 }
-
-const readMore = String.fromCharCode(8206).repeat(600)
 
 function getGreeting() {
   const h = new Date().getHours()

@@ -1,6 +1,18 @@
 import { prepareWAMessageMedia } from "baileys"
 import { config } from "../../config.js"
 
+const categoryIcons = {
+  main: "🍵",
+  creator: "🍃",
+  descargas: "📤",
+  grupos: "🌳",
+  subbots: "🤖",
+  stickers: "🍦",
+  general: "📦"
+}
+
+const iconFor = (cat) => categoryIcons[cat.toLowerCase()] || "🌿"
+
 const btn = (name, params) => ({
   name,
   buttonParamsJson: JSON.stringify(params)
@@ -22,26 +34,41 @@ export default {
     const creatorJids = creators.map((n) => `${n}@s.whatsapp.net`)
     const creatorList = creators.map((n) => `> @${n}`).join("\n")
 
-    const commands = Object.values(cmdsByCategory)
-      .flat()
-      .filter((c) => c.help?.length)
+    const categories = Object.keys(cmdsByCategory).sort((a, b) => {
+      if (a.toLowerCase() === "main") return -1
+      if (b.toLowerCase() === "main") return 1
+      return a.localeCompare(b)
+    })
 
-    const items = commands
-      .flatMap((c) => c.help.map((name, i) => {
-        const usageText = c.usage?.[i] || c.usage?.[0] || ""
-        const usage = usageText ? ` *${usageText}*` : ""
-        const descText = c.desc?.[i] ?? c.desc?.[0] ?? ""
-        const desc = descText ? `\n> _${descText}_` : ""
-        return `ර ׄ 🌿˚ ${name}${usage}${desc}`
-      }))
+    const total = categories.reduce((sum, cat) => sum + cmdsByCategory[cat].reduce((n, c) => n + (c.help?.length || 0), 0), 0)
+
+    const renderSection = (cat) => {
+      const icon = cat.toLowerCase() === "main" ? "🍁" : iconFor(cat)
+      const items = cmdsByCategory[cat]
+        .filter((c) => c.help?.length)
+        .flatMap((c) => c.help.map((name, i) => {
+          const usageText = c.usage?.[i] || c.usage?.[0] || ""
+          const usage = usageText ? ` ${usageText}` : ""
+          const descText = c.desc?.[i] ?? c.desc?.[0] ?? ""
+          const desc = descText ? `\n> ${descText}` : ""
+          return `-  *${name}*${usage}${desc}`
+        }))
+        .join("\n")
+      return `\`乂 ${cat} cmds\` ${icon}\n\n${items}`
+    }
+
+    const body = categories.map(renderSection).join("\n\n")
 
     const menu = `🪴 Hola @${userTag} soy ${config.bot_name}, ${getGreeting()} !
+    
 - Uptime :: ${clockString(process.uptime() * 1000)}
-- Comands :: ${items.length}
+- Comands :: ${total}
 - Creators ::
 ${creatorList}
 
-${items.join("\n")}`
+\`乂 ᴄᴏᴍᴀɴᴅᴏs ᴅɪsᴘᴏɴɪʙʟᴇs 乂\`
+
+${body}`
 
     const { imageMessage } = await prepareWAMessageMedia(
       { image: { url: config.bot_image } },

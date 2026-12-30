@@ -1,5 +1,5 @@
+import { spawn } from "child_process"
 import { randomInt } from "crypto"
-import sharp from "sharp"
 
 const MAX_STICKERS = 60
 const MAX_STICKER_BYTES = 1024 * 1024
@@ -106,8 +106,18 @@ const prepareCover = async (url) => {
   const res = await fetch(url, { signal: AbortSignal.timeout(30000) })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   const buffer = Buffer.from(await res.arrayBuffer())
-  return sharp(buffer, { animated: false })
-    .resize(252, 252, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
-    .png()
-    .toBuffer()
+  return new Promise((resolve, reject) => {
+    const ff = spawn("ffmpeg", [
+      "-hide_banner", "-loglevel", "error", "-i", "pipe:0", "-frames:v", "1",
+      "-vf", "scale=252:252:force_original_aspect_ratio=decrease,pad=252:252:(ow-iw)/2:(oh-ih)/2:color=0x00000000",
+      "-f", "image2pipe", "-vcodec", "png", "pipe:1"
+    ])
+    const out = []
+    let err = ""
+    ff.stdout.on("data", (c) => out.push(c))
+    ff.stderr.on("data", (c) => { err += c })
+    ff.on("error", reject)
+    ff.on("close", (code) => (code === 0 ? resolve(Buffer.concat(out)) : reject(new Error(err.trim() || `ffmpeg ${code}`))))
+    ff.stdin.end(buffer)
+  })
 }

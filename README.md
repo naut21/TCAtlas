@@ -51,7 +51,7 @@
 Instala, actualiza automáticamente desde GitHub e inicia el bot con un solo comando:
 
 ```bash
-curl -sL https://raw.githubusercontent.com/naut21/bot/main/termux.sh | bash
+curl -sL https://raw.githubusercontent.com/naut21/TCAtlas/main/termux.sh | bash
 ```
 
 Si ya clonaste el repositorio, ejecuta dentro de la carpeta:
@@ -69,8 +69,8 @@ bash termux.sh
 > Requiere **Node.js 22+** y **ffmpeg**.
 
 ```bash
-git clone https://github.com/naut21/bot.git
-cd bot
+git clone https://github.com/naut21/TCAtlas.git
+cd TCAtlas
 npm install
 npm start
 ```

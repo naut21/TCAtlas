@@ -2,13 +2,13 @@ import { prepareWAMessageMedia } from "baileys"
 import { config } from "../../config.js"
 
 const categoryIcons = {
-  main: "🍵",
+  main: "🍂",
   creator: "🍃",
-  descargas: "📤",
+  descargas: "🌾",
   grupos: "🌳",
-  subbots: "🤖",
-  stickers: "🍦",
-  general: "📦"
+  subbots: "🪵",
+  stickers: "🌳",
+  general: "🌱"
 }
 
 const iconFor = (cat) => categoryIcons[cat.toLowerCase()] || "🌿"
@@ -54,7 +54,7 @@ export default {
           return `-  *${name}*${usage}${desc}\n`
         }))
         .join("\n")
-      return `\`乂 ${cat} cmds\` ${icon}\n\n${items}`
+      return `\`乂 ${icon} ${cat} cmds${icon}\`\n\n${items}`
     }
 
     const body = categories.map(renderSection).join("\n\n")

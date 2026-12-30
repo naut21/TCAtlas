@@ -36,12 +36,12 @@ main() {
 
   banner() {
     clear 2>/dev/null || true
-    printf "%s╭─────────────────────  🤖  ──────────────────────╮%s\n" "$cyan" "$rst"
+    printf "%s╭─────────────────────--──────────────────────╮%s\n" "$cyan" "$rst"
     printf "%s│%s  %s _____ ___     ____    _ _____ _      _   ___ %s %s│%s\n" "$cyan" "$rst" "$g1" "$rst" "$cyan" "$rst"
     printf "%s│%s  %s|_   _/ __|   / / /   /_\\_   _| |    /_\\ / __|%s %s│%s\n" "$cyan" "$rst" "$g2" "$rst" "$cyan" "$rst"
     printf "%s│%s  %s  | || (__   / / /   / _ \\| | | |__ / _ \\\\\\__ \\%s %s│%s\n" "$cyan" "$rst" "$g3" "$rst" "$cyan" "$rst"
     printf "%s│%s  %s  |_| \\___| /_/_/   /_/ \\_\\_| |____/_/ \\_\\___/%s %s│%s\n" "$cyan" "$rst" "$g4" "$rst" "$cyan" "$rst"
-    printf "%s│%s %sWhatsApp bot%s %s•%s %sTermux Auto-Updater%s              %s│%s\n" "$cyan" "$rst" "$gray" "$rst" "$dim" "$rst" "$cyan" "$rst" "$cyan" "$rst"
+    printf "%s│%s %sWhatsApp bot%s %s•%s %sTermux Auto%s              %s│%s\n" "$cyan" "$rst" "$gray" "$rst" "$dim" "$rst" "$cyan" "$rst" "$cyan" "$rst"
     printf "%s╰─────────────────────────────────────────────────╯%s\n\n" "$cyan" "$rst"
   }
 

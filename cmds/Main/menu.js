@@ -61,9 +61,9 @@ export default {
 
     const menu = `🪴 Hola @${userTag} soy ${config.bot_name}, ${getGreeting()} !
     
-- Uptime :: ${clockString(process.uptime() * 1000)}
-- Comands :: ${total}
-- Creators ::
+- *Uptime* :: ${clockString(process.uptime() * 1000)}
+- *Comands* :: ${total}
+- *Creators* ::
 ${creatorList}
 
 *乂 ᴄᴏᴍᴀɴᴅᴏs ᴅɪsᴘᴏɴɪʙʟᴇs 乂*

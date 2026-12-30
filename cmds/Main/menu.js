@@ -74,7 +74,7 @@ ${items.join("\n")}`
               }),
               btn("cta_url", {
                 display_text: "Sylphy API",
-                url: api,
+                url: config.api,
                 merchant_url: config.api,
                 webview_interaction: true,
                 icon: "DOCUMENT"

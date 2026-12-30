@@ -2,58 +2,50 @@
 
 # ▸ 𝚃𝙲 // 𝙰𝚃𝙻𝙰𝚂
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=18&duration=2800&pause=1000&color=22C55E&center=true&vCenter=true&width=500&lines=WhatsApp+Bot+%E2%80%A2+Sub-Bots+%E2%80%A2+SQLite+Nativo;Ligero%2C+R%C3%A1pido%2C+Estable+y+Minimalista" alt="▸ 𝚃𝙲 // 𝙰𝚃𝙻𝙰𝚂">
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=18&duration=2800&pause=1000&color=22C55E&center=true&vCenter=true&width=500&lines=An+assistant+to+help" alt="TC // ATLAS">
 
-<img src="https://u.pone.rs/bjvydwdi.jpg" width="75%" alt="▸ 𝚃𝙲 // 𝙰𝚃𝙻𝙰𝚂">
+<img src="https://files.sylphyy.xyz/d/image?key=37ba6fdc8bb12b01" width="75%" alt="img">
+
+<br><br>
 
 <p>
-  <img src="https://img.shields.io/badge/Status-Activo-22c55e?style=flat" alt="Status">
-  <img src="https://img.shields.io/badge/Node.js-v22+-16a34a?style=flat&logo=nodedotjs&logoColor=white" alt="Node.js">
+  <img src="https://img.shields.io/badge/Node.js-v22-16a34a?style=flat&logo=nodedotjs&logoColor=white" alt="Node.js">
   <img src="https://img.shields.io/badge/Database-SQLite-2563eb?style=flat&logo=sqlite&logoColor=white" alt="SQLite">
   <img src="https://img.shields.io/badge/Engine-Bugleys-0f172a?style=flat&logo=whatsapp&logoColor=22c55e" alt="Bugleys">
 </p>
 
 <p>
-  <a href="https://chat.whatsapp.com/HEzprLJ2v5NI0imkAsg1kc">
-    <img src="https://img.shields.io/badge/Grupo%20Oficial-WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Grupo Oficial">
-  </a>
+  <img src="https://komarev.com/ghpvc/?username=naut21-TCAtlas&label=TOTAL+VIEWS&color=16a34a&style=for-the-badge" alt="Total de visitas">
 </p>
+
+<a href="https://chat.whatsapp.com/HEzprLJ2v5NI0imkAsg1kc">
+  <img src="https://img.shields.io/badge/Grupo%20Oficial-WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Grupo Oficial">
+</a>
 
 </div>
 
+## 🍀 Descripción
+
+Bot de WhatsApp modular con soporte integrado para **sub-bots**, tratando de ayudar a hacer muchas cosas de una manera fácil y rápida.
+
 > [!NOTE]
-> **▸ 𝚃𝙲 // 𝙰𝚃𝙻𝙰𝚂** está construido sobre **Bugleys** y `node:sqlite` nativo de Node.js 22, priorizando velocidad, bajo consumo de memoria y una base minimalista sin dependencias pesadas.
+> **El bot** está construido sobre **Bugleys** y `sqlite` nativo de Node.js 22, priorizando velocidad y estabilidad además del bajo consumo de memoria.
 
----
+## 🌵 Requisitos
 
-## Descripción
+| Requisito | Descripción | Descarga |
+| :--- | :--- | :---: |
+| **Git** | Clonar y actualizar el repositorio | [![Git](https://img.shields.io/badge/Git-0f172a?style=flat&logo=git&logoColor=22c55e)](https://git-scm.com/downloads) |
+| **Node.js v22** | Ejecución del proyecto | [![Node.js](https://img.shields.io/badge/Node.js%2022-1e3a8a?style=flat&logo=nodedotjs&logoColor=white)](https://nodejs.org/en/download) |
+| **FFmpeg** | Procesamiento de media entre otras cosas | [![FFmpeg](https://img.shields.io/badge/FFmpeg-14532d?style=flat&logo=ffmpeg&logoColor=white)](https://ffmpeg.org/download.html) |
 
-Bot de WhatsApp modular con soporte integrado para **sub-bots multi-cuenta**, control de bot primario por grupo, stickers con audio, descargas multimedia y herramientas de administración.
-
----
-
-## Requisitos
-
-| Requisito | Descripción |
-| :--- | :--- |
-| **Git** | Clonar y actualizar el repositorio |
-| **Node.js v22+** | Ejecución del proyecto y `node:sqlite` integrado |
-| **FFmpeg** | Procesamiento de audio, video y stickers |
-
-<p>
-  <a href="https://git-scm.com/downloads"><img src="https://img.shields.io/badge/Git-0f172a?style=flat&logo=git&logoColor=22c55e" alt="Git"></a>
-  <a href="https://nodejs.org/en/download"><img src="https://img.shields.io/badge/Node.js%2022+-1e3a8a?style=flat&logo=nodedotjs&logoColor=white" alt="Node.js"></a>
-  <a href="https://ffmpeg.org/download.html"><img src="https://img.shields.io/badge/FFmpeg-14532d?style=flat&logo=ffmpeg&logoColor=white" alt="FFmpeg"></a>
-</p>
-
----
-
-## Instalación
+## 🌾 Instalación
 
 <details open>
-<summary><b>Termux (Auto-Actualización)</b></summary>
+<summary><b>Termux (Auto)</b></summary>
+<br>
 
-Instala dependencias base, clona el repositorio, actualiza desde GitHub e inicia el bot en un solo paso:
+Clona el `repositorio`, instala `dependencias` y `inicia` el bot en un solo paso:
 
 ```bash
 curl -sL https://raw.githubusercontent.com/naut21/TCAtlas/main/termux.sh | bash
@@ -64,13 +56,23 @@ Si ya clonaste el repositorio, ejecútalo dentro de la carpeta:
 ```bash
 bash termux.sh
 ```
+> [ NOTA ] Si no sabes cómo entrar a la carpeta usa:
 
-> `termux.sh` comprueba actualizaciones en cada arranque, ejecuta `npm install` solo cuando cambia `package.json` y reinicia el bot automáticamente si el proceso se detiene.
+```bash
+cd TCAtlas
+```
+
+Luego el comando anterior.
+
+> `termux.sh` comprueba actualizaciones en cada arranque, ejecuta `npm install` cuando se requiere y reinicia el bot automáticamente si el proceso es interrumpido.
 
 </details>
 
 <details>
 <summary><b>Linux / Ubuntu</b></summary>
+<br>
+
+> Requiere [Node.js v22](https://nodejs.org/en/download) instalado previamente.
 
 ```bash
 sudo apt update && sudo apt install -y git ffmpeg curl
@@ -84,6 +86,7 @@ npm start
 
 <details>
 <summary><b>Mantener activo con PM2</b></summary>
+<br>
 
 ```bash
 npm i -g pm2
@@ -102,11 +105,16 @@ pm2 delete atlas
 
 </details>
 
-> Al iniciar por primera vez podrás vincular el dispositivo mediante **Código QR** o **Pairing Code**.
 
----
 
-## Estructura
+> [!IMPORTANT]
+> Al iniciar por primera vez podrás elegir el método de vinculación ya sea por **Código QR** o **Pairing Code**.
+
+## 🌳 Estructura
+
+<details>
+<summary><b>Ver árbol del proyecto</b></summary>
+<br>
 
 ```txt
 TCAtlas/
@@ -135,31 +143,23 @@ TCAtlas/
 └── package.json           # Metadatos y dependencias del proyecto
 ```
 
----
+</details>
 
-## API
+## 🌳 API
 
-Las búsquedas y descargas multimedia funcionan con **Sylphy API**:
+Las mayoría de comandos que requieren de cosas externas funcionan junto con **Sylphy API**:
 
 <div align="center">
-  <table>
-    <tr>
-      <td align="center" width="220">
-        <a href="https://sylphyy.xyz">
-          <img src="https://files.sylphyy.xyz/d/image?key=176332d7bfbe2ecd" width="72" alt="Sylphy API"><br>
-          <sub><b>sylphyy.xyz</b></sub>
-        </a>
-      </td>
-    </tr>
-  </table>
+  <a href="https://sylphyy.xyz">
+    <img src="https://files.sylphyy.xyz/d/image?key=176332d7bfbe2ecd" width="72" alt="Sylphy API"><br>
+    <sub><b>sylphyy.xyz</b></sub>
+  </a>
 </div>
 
 > [!TIP]
-> Si algún endpoint externo entra en mantenimiento temporal, solo los comandos asociados a ese servicio se verán afectados.
+> Si algún *endpoint* entra en mantenimiento temporal, solo los comandos asociados a ese servicio se verán afectados.
 
----
-
-## Desarrolladores
+## ☃️ Desarrolladores
 
 <div align="center">
   <table>
@@ -180,14 +180,10 @@ Las búsquedas y descargas multimedia funcionan con **Sylphy API**:
   </table>
 </div>
 
----
-
-## Aviso legal
-
-> Proyecto independiente **no afiliado a WhatsApp ni a Meta**, desarrollado con fines educativos y de automatización.
+> Esto es un proyecto independiente **no afiliado a WhatsApp ni a Meta**, desarrollado con fines educativos y de automatización.
 
 <div align="center">
   <a href="https://github.com/naut21/TCAtlas">
-    <img src="https://img.shields.io/badge/Powered%20by-%E2%96%B8%20TC%20%2F%2F%20ATLAS-16a34a?style=for-the-badge&logo=github&logoColor=white" alt="Powered by TC // ATLAS">
+    <img src="https://img.shields.io/badge/Powered%20by-%E2%96%B8%20TC%20%2F%2F%20ATLAS-16a34a?style=for-the-badge&logo=github&logoColor=white" alt="TC // ATLAS 2026">
   </a>
 </div>

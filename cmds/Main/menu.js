@@ -66,7 +66,7 @@ export default {
 - Creators ::
 ${creatorList}
 
-\`乂 ᴄᴏᴍᴀɴᴅᴏs ᴅɪsᴘᴏɴɪʙʟᴇs 乂\`
+*乂 ᴄᴏᴍᴀɴᴅᴏs ᴅɪsᴘᴏɴɪʙʟᴇs 乂*
 
 ${body}`
 

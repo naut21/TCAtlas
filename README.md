@@ -14,10 +14,6 @@
   <img src="https://img.shields.io/badge/Engine-Bugleys-0f172a?style=flat&logo=whatsapp&logoColor=22c55e" alt="Bugleys">
 </p>
 
-<p>
-  <img src="https://komarev.com/ghpvc/?username=naut21-TCAtlas&label=TOTAL+VIEWS&color=16a34a&style=for-the-badge" alt="Total de visitas">
-</p>
-
 <a href="https://chat.whatsapp.com/HEzprLJ2v5NI0imkAsg1kc">
   <img src="https://img.shields.io/badge/Grupo%20Oficial-WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Grupo Oficial">
 </a>

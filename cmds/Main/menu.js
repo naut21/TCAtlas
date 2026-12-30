@@ -51,7 +51,7 @@ export default {
           const usage = usageText ? ` ${usageText}` : ""
           const descText = c.desc?.[i] ?? c.desc?.[0] ?? ""
           const desc = descText ? `\n> ${descText}` : ""
-          return `-  *${name}*${usage}${desc}`
+          return `-  *${name}*${usage}${desc}\n`
         }))
         .join("\n")
       return `\`乂 ${cat} cmds\` ${icon}\n\n${items}`

@@ -1,8 +1,8 @@
 #!/data/data/com.termux/files/usr/bin/bash
 set -e
 
-REPO="https://github.com/naut21/bot.git"
-DIR="${BOT_DIR:-$HOME/bot}"
+REPO="https://github.com/naut21/TCAtlas.git"
+DIR="${BOT_DIR:-$HOME/TCAtlas}"
 
 for bin in git node ffmpeg; do
   if ! command -v "$bin" >/dev/null 2>&1; then

@@ -145,7 +145,7 @@ ${statusRows.map(([k, v]) => `\`▸ ${k.padEnd(maxStatusLabel, " ")} :: ${v}\``)
               name: "quick_reply",
               buttonParamsJson: JSON.stringify({
                 display_text: "\u0000",
-                id: ".code",
+                id: ".status",
                 icon: "REVIEW"
               })
             },
@@ -153,7 +153,7 @@ ${statusRows.map(([k, v]) => `\`▸ ${k.padEnd(maxStatusLabel, " ")} :: ${v}\``)
               name: "cta_url",
               buttonParamsJson: JSON.stringify({
                 display_text: "\u0000",
-                url: link,
+                url: config.api,
                 merchant_url: config.api,
                 icon: "PROMOTION"
               })
@@ -162,7 +162,7 @@ ${statusRows.map(([k, v]) => `\`▸ ${k.padEnd(maxStatusLabel, " ")} :: ${v}\``)
           messageParamsJson: JSON.stringify({
             limited_time_offer: {
               text: config.bot_name,
-              url: link
+              url: config.api
             }
           })
         }

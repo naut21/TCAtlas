@@ -4,7 +4,8 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "fs"
 import { tmpdir } from "os"
 import { join, resolve } from "path"
 import webp from "node-webpmux"
-import { downloadMediaMessage } from "baileys"
+import { downloadMediaMessage, normalizeMessageContent } from "baileys"
+import { get } from "../../lib/cache.js"
 
 export default {
   command: ["tovideo", "tomp4"],
@@ -20,16 +21,19 @@ export default {
 
     m.react("⏳").catch(() => {})
     try {
-      const stickerMsg = target.message?.stickerMessage
-      const audioMsg = stickerMsg?.audioMessage
+      const cached = normalizeMessageContent(get(target.id)?.message)
+      const stickerMsg = cached?.stickerMessage || target.message?.stickerMessage
+      const audioMsg = stickerMsg?.audioMessage || target.message?.stickerMessage?.audioMessage
+      const audioMime = audioMsg?.mimetype || ""
+
       const [buffer, audio] = await Promise.all([
-        downloadMediaMessage({ key: target.key, message: target.message }, "buffer", {}, { reuploadRequest: sock.updateMediaMessage }),
+        downloadMediaMessage({ key: target.key, message: { stickerMessage: stickerMsg } }, "buffer", {}, { reuploadRequest: sock.updateMediaMessage }),
         audioMsg
           ? downloadMediaMessage({ key: target.key, message: { audioMessage: audioMsg } }, "buffer", {}, { reuploadRequest: sock.updateMediaMessage }).catch(() => null)
           : null
       ])
 
-      const video = await stickerToMp4(buffer, audio)
+      const video = await stickerToMp4(buffer, audio, audioMime)
       await sock.sendMessage(m.chat, { video, mimetype: "video/mp4" }, { quoted: m.raw })
       m.react("✅").catch(() => {})
     } catch (e) {
@@ -49,7 +53,7 @@ function runFfmpeg(args) {
   })
 }
 
-async function stickerToMp4(buffer, audioBuffer) {
+async function stickerToMp4(buffer, audioBuffer, audioMime = "") {
   const dir = resolve(tmpdir(), `tovideo_${randomBytes(6).toString("hex")}`)
   mkdirSync(dir, { recursive: true })
   const outMp4 = join(dir, "out.mp4")
@@ -92,9 +96,10 @@ async function stickerToMp4(buffer, audioBuffer) {
 
     const args = [...videoArgs]
     if (audioBuffer?.length) {
-      const audioPath = join(dir, "audio.m4a")
+      const ext = /ogg/i.test(audioMime) ? "ogg" : "m4a"
+      const audioPath = join(dir, `audio.${ext}`)
       writeFileSync(audioPath, audioBuffer)
-      args.push("-i", audioPath, "-c:a", "aac", "-b:a", "96k", "-shortest")
+      args.push("-i", audioPath, "-map", "0:v:0", "-map", "1:a:0", "-c:a", "aac", "-b:a", "96k", "-shortest")
     }
 
     args.push(

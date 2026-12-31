@@ -58,6 +58,16 @@ export default {
 
 > ${cf.bot_name}`
 
+      const videoRes = await fetch(dlUrl, {
+        headers: { "User-Agent": "Mozilla/5.0" },
+        redirect: "follow",
+        signal: AbortSignal.timeout(300000)
+      })
+      if (!videoRes.ok) throw new Error(`Error al descargar vídeo (HTTP ${videoRes.status}).`)
+
+      const video = Buffer.from(await videoRes.arrayBuffer())
+      if (!video.length) throw new Error("Archivo vacío.")
+
       let jpegThumbnail
       if (thumbSource) {
         try {
@@ -73,7 +83,7 @@ export default {
       }
 
       const payload = {
-        document: { url: dlUrl },
+        document: video,
         fileName: `${safeName(title)}.mp4`,
         mimetype: "video/mp4",
         caption: info,

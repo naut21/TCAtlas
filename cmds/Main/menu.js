@@ -13,7 +13,7 @@ const categoryIcons = {
 }
 
 const iconFor = (cat) => categoryIcons[cat.toLowerCase()] || "🌿"
-
+const readMore = String.fromCharCode(8206).repeat(4001)
 const toSmallCaps = (str = "") => {
   const map = {
     a: "ᴀ", b: "ʙ", c: "ᴄ", d: "ᴅ", e: "ᴇ", f: "ꜰ", g: "ɢ", h: "ʜ", i: "ɪ",
@@ -120,7 +120,7 @@ ${statusRows.map(([k, v]) => `\`▸ ${k.padEnd(maxStatusLabel, " ")} ::\` ${v}`)
           text: menu
         },
         footer: {
-          text: `${status}\n\n${body}`
+          text: `${status}\n${readMore}\n${body}`
         },
         contextInfo: {
           mentionedJid: [sender]

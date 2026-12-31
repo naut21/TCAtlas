@@ -3,9 +3,18 @@ export default {
   help: ["Lyrics"],
   desc: ["Busca la letra de una canción."],
   usage: "<canción>",
-  run: async ({ m, text }) => {
+  run: async ({ m, text, usedPrefix = "." }) => {
+    const p = usedPrefix || "."
     const query = text.trim()
-    if (!query) return m.reply("🍂 Ingresa el nombre de la canción.")
+    if (!query) {
+      return m.reply(
+        `\`乂 Lyrics\` 🍂\n\n` +
+        `- *Uso ::* \`${p}lyrics <canción>\`\n` +
+        `- *Alias ::* \`${p}letra\`\n` +
+        `- *Ejemplo ::* \`${p}lyrics thriller\`\n\n` +
+        `> ${cf.bot_name}`
+      )
+    }
 
     m.react("⏳").catch(() => {})
     try {

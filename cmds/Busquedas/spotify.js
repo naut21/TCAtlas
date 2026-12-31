@@ -7,7 +7,7 @@ export default {
     const p = usedPrefix || "."
     const query = text.trim()
     if (!query) {
-      return m.reply(`🍂 *Uso:* \`${p}spsearch <búsqueda>\` | Alias: \`${p}sps\`\n> Ej: \`${p}spsearch bad bunny\``)
+      return m.reply(`🍂 Ingresa el nombre de una canción para buscar en Spotify.\n\n*Uso:* \`${p}spsearch <búsqueda>\` | Alias: \`${p}sps\`\n> Ej: \`${p}spsearch bad bunny\``)
     }
 
     m.react("⏳").catch(() => {})

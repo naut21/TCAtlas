@@ -5,7 +5,7 @@ export default {
   usage: ["<búsqueda> [cantidad] [--image | --video]"],
   run: async ({ m, sock, text, usedPrefix = "." }) => {
     const p = usedPrefix || "."
-    const usage = `🍂 Escribe lo que quieres buscar con \`${p}pin <búsqueda>\`. Puedes indicar cantidad (1-10) y añadir \`--image\` o \`--video\` al final; por defecto envía 5 imágenes en álbum. Ej: \`${p}pin gatos 3 --video\`.`
+    const usage = `🍂 *Uso:* \`${p}pin <búsqueda> [1-10] [--image | --video]\`\n> Ej: \`${p}pin gatos 3 --video\``
 
     let raw = text.trim()
     if (!raw) return m.reply(usage)

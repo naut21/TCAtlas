@@ -1,0 +1,106 @@
+import sharp from "sharp"
+
+const errorText = (e) => String(e?.message || "Fallo desconocido").split("\n")[0].replace(/\s+/g, " ").trim().slice(0, 160) || "Fallo desconocido"
+const safeName = (name) => String(name || "video").replace(/[\\/:*?"<>|]/g, "").replace(/\s+/g, " ").trim().slice(0, 80) || "video"
+const isXnxxUrl = (text) => /xnxx\.com\/video/i.test(text)
+
+const pickDlUrl = (data) => data?.videos?.high || data?.videos?.low || data?.dl_url || data?.url || data?.download || ""
+
+export default {
+  command: ["xnxx"],
+  help: ["xnxx"],
+  desc: ["Busca y descarga un vídeo de XNXX."],
+  run: async ({ m, msg, sock, text }) => {
+    const input = text?.trim()
+    if (!input) {
+      m.react("🍂").catch(() => {})
+      return sock.sendMessage(msg.chat, {
+        text: "🪴 Ingresa la URL o título de un vídeo para descargar."
+      }, { quoted: msg.raw })
+    }
+
+    m.react("⏳").catch(() => {})
+
+    try {
+      let videoUrl = input
+      let found = null
+
+      if (isXnxxUrl(input)) {
+        const match = input.match(/https?:\/\/[^\s]+/i)
+        videoUrl = match ? match[0] : input
+      } else {
+        const results = await api.search.xnxx(input)
+        if (!Array.isArray(results) || !results.length) throw new Error("No se encontraron resultados.")
+        found = results[0]
+        videoUrl = found.url
+        if (!videoUrl) throw new Error("No se encontró la URL del vídeo.")
+      }
+
+      const data = await api.dl.xnxx(videoUrl)
+      const dlUrl = pickDlUrl(data)
+      if (!dlUrl) throw new Error("Sin URL de descarga.")
+
+      const title = found?.title || data?.title || "video"
+      const duration = found?.duration || data?.duration || "Desconocido"
+      const views = found?.views ?? data?.views ?? "Desconocido"
+      const resolution = found?.resolution || data?.resolution || "Desconocido"
+      const thumbSource = found?.cover || data?.thumb || data?.thumbnail
+
+      const info = `\`乂 XNXX Video\` 🌿
+
+- *Title ::* ${title}
+- *Duration ::* ${duration}
+- *Views ::* ${views}
+- *Quality ::* ${resolution}
+- *URL ::* ${videoUrl}
+
+> ${cf.bot_name}`
+
+      const videoRes = await fetch(dlUrl, {
+        headers: { "User-Agent": "Mozilla/5.0" },
+        redirect: "follow",
+        signal: AbortSignal.timeout(300000)
+      })
+      if (!videoRes.ok) throw new Error(`Error al descargar vídeo (HTTP ${videoRes.status}).`)
+
+      const video = Buffer.from(await videoRes.arrayBuffer())
+      if (!video.length) throw new Error("Archivo vacío.")
+
+      let jpg
+      if (thumbSource) {
+        try {
+          const tRes = await fetch(thumbSource, {
+            headers: { "User-Agent": "Mozilla/5.0" },
+            signal: AbortSignal.timeout(30000)
+          })
+          if (tRes.ok) {
+            const img = Buffer.from(await tRes.arrayBuffer())
+            jpg = await sharp(img).resize(150, 150).jpeg({ quality: 70 }).toBuffer()
+          }
+        } catch {}
+      }
+
+      const payload = {
+        document: video,
+        fileName: `${safeName(title)}.mp4`,
+        mimetype: "video/mp4",
+        caption: info,
+        fileLength: video.length,
+        jpegThumbnail: jpg,
+        contextInfo: {
+          mentionedJid: [],
+          isForwarded: true,
+          forwardingScore: 999
+        }
+      }
+
+      await sock.sendMessage(msg.chat, payload, { quoted: msg.raw })
+      m.react("✅").catch(() => {})
+    } catch (e) {
+      m.react("🍂").catch(() => {})
+      await sock.sendMessage(msg.chat, {
+        text: `🍃 *Ocurrió un error al intentar descargar :* ${errorText(e)}`
+      }, { quoted: msg.raw })
+    }
+  }
+}

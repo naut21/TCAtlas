@@ -1,47 +1,6 @@
 import { randomBytes } from "crypto"
 import { generateWAMessageFromContent, prepareWAMessageMedia } from "baileys"
 
-const TTL = 15 * 60 * 1000
-const sessions = new Map()
-
-function pickUnique(lists) {
-  const seen = new Set()
-  const pool = []
-  for (const list of lists) {
-    for (const item of list) {
-      const url = item?.download?.url
-      const key = item?.id || url
-      if (!url || seen.has(key) || seen.has(url)) continue
-      seen.add(key)
-      seen.add(url)
-      pool.push({ url, title: item.title || "" })
-    }
-  }
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[pool[i], pool[j]] = [pool[j], pool[i]]
-  }
-  return pool
-}
-
-function saveSession(query, list) {
-  const token = randomBytes(4).toString("hex")
-  sessions.set(token, { query, list, idx: 0, exp: Date.now() + TTL })
-  if (sessions.size > 100) sessions.delete(sessions.keys().next().value)
-  return token
-}
-
-function nextSession(token) {
-  const s = sessions.get(token)
-  if (!s || s.exp < Date.now()) {
-    sessions.delete(token)
-    return null
-  }
-  s.idx = (s.idx + 1) % s.list.length
-  s.exp = Date.now() + TTL
-  return s
-}
-
 export default {
   command: ["gif"],
   help: ["Gif"],
@@ -124,4 +83,45 @@ export default {
       await m.reply(`🍂 Error al buscar GIFs: ${e?.message || e}`)
     }
   }
+}
+
+const TTL = 15 * 60 * 1000
+const sessions = new Map()
+
+function pickUnique(lists) {
+  const seen = new Set()
+  const pool = []
+  for (const list of lists) {
+    for (const item of list) {
+      const url = item?.download?.url
+      const key = item?.id || url
+      if (!url || seen.has(key) || seen.has(url)) continue
+      seen.add(key)
+      seen.add(url)
+      pool.push({ url, title: item.title || "" })
+    }
+  }
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[pool[i], pool[j]] = [pool[j], pool[i]]
+  }
+  return pool
+}
+
+function saveSession(query, list) {
+  const token = randomBytes(4).toString("hex")
+  sessions.set(token, { query, list, idx: 0, exp: Date.now() + TTL })
+  if (sessions.size > 100) sessions.delete(sessions.keys().next().value)
+  return token
+}
+
+function nextSession(token) {
+  const s = sessions.get(token)
+  if (!s || s.exp < Date.now()) {
+    sessions.delete(token)
+    return null
+  }
+  s.idx = (s.idx + 1) % s.list.length
+  s.exp = Date.now() + TTL
+  return s
 }

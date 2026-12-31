@@ -39,8 +39,8 @@ export default {
         throw firstErr || new Error("No se pudo subir el archivo.")
       }
 
-      const lines = ok.map((u) => `*${u.host}* · ${u.duration}\n${u.url}`).join("\n\n")
-      await m.reply(`🌿 *Tourl* · ${formatSize(buffer.length)}\n\n${lines}`)
+      const lines = ok.map((u) => `*${u.host}* · _${u.duration}_\n> ${u.url}`).join("\n\n")
+      await m.reply(`\`乂 Tourl\` · *${formatSize(buffer.length)}*\n\n${lines}`)
       m.react("✅").catch(() => {})
     } catch (e) {
       m.react("🍂").catch(() => {})

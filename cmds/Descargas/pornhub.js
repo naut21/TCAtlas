@@ -68,16 +68,13 @@ export default {
       const video = Buffer.from(await videoRes.arrayBuffer())
       if (!video.length) throw new Error("Archivo vacío.")
 
-      let jpegThumbnail
+      let jpg
       if (thumbSource) {
         try {
-          const tRes = await fetch(thumbSource, {
-            headers: { "User-Agent": "Mozilla/5.0" },
-            signal: AbortSignal.timeout(30000)
-          })
+          const tRes = await fetch(thumbSource)
           if (tRes.ok) {
             const img = Buffer.from(await tRes.arrayBuffer())
-            jpegThumbnail = await sharp(img).resize(150, 150).jpeg({ quality: 70 }).toBuffer()
+            jpg = await sharp(img).resize(150, 150).jpeg({ quality: 70 }).toBuffer()
           }
         } catch {}
       }
@@ -88,6 +85,7 @@ export default {
         mimetype: "video/mp4",
         caption: info,
         fileLength: video.length,
+        jpegThumbnail: jpg,
         contextInfo: {
           mentionedJid: [],
           isForwarded: true,
@@ -95,7 +93,7 @@ export default {
         }
       }
 
-      if (jpegThumbnail) payload.jpegThumbnail = jpegThumbnail
+      //if (jpegThumbnail) payload.jpegThumbnail = jpegThumbnail
 
       await sock.sendMessage(msg.chat, payload, { quoted: msg.raw })
       m.react("✅").catch(() => {})

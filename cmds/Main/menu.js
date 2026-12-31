@@ -23,6 +23,14 @@ const toSmallCaps = (str = "") => {
   return String(str).split("").map((ch) => map[ch.toLowerCase()] || ch).join("")
 }
 
+const wrap = (text, width) =>
+  String(text).split(/\s+/).reduce((lines, word) => {
+    const last = lines[lines.length - 1]
+    if (last && `${last} ${word}`.length <= width) lines[lines.length - 1] = `${last} ${word}`
+    else lines.push(word)
+    return lines
+  }, [])
+
 export default {
   command: ["menu", "help", "allmenu"],
   help: ["Menu"],
@@ -32,8 +40,6 @@ export default {
 
     const sender = String(msg.sender || m.sender || "")
     const userTag = sender.split("@")[0].split(":")[0]
-    const link = config.link || "https://github.com"
-
     const categories = Object.keys(cmdsByCategory).sort((a, b) => {
       if (a.toLowerCase() === "main") return -1
       if (b.toLowerCase() === "main") return 1
@@ -51,22 +57,24 @@ export default {
       const entries = cmdsByCategory[cat]
         .filter((c) => c.help?.length)
         .flatMap((c) =>
-          c.help.map((name, i) => {
-            const usageText = c.usage?.[i] || c.usage?.[0] || ""
-            const usage = usageText ? ` ${usageText}` : ""
-            const label = `› ${name}${usage}`
-            const descText = c.desc?.[i] ?? c.desc?.[0] ?? ""
-            return { label, descText }
-          })
+          c.help.map((name, i) => ({
+            label: `› ${name}`,
+            usageText: c.usage?.[i] || c.usage?.[0] || "",
+            descText: c.desc?.[i] ?? c.desc?.[0] ?? ""
+          }))
         )
 
       const maxLen = entries.reduce((max, e) => Math.max(max, e.label.length), 0)
 
       const items = entries
         .map((e) => {
-          const padded = e.label.padEnd(maxLen, " ")
-          const desc = e.descText ? `\n│  *${toSmallCaps(e.descText)}*` : ""
-          return `│  \`${padded} :\`${desc}`
+          const usage = e.usageText
+            ? wrap(e.usageText, 22).map((l) => `\n│  \`  ${l}\``).join("")
+            : ""
+          const desc = e.descText
+            ? wrap(e.descText, 30).map((l) => `\n│  ${toSmallCaps(l)}`).join("")
+            : ""
+          return `│  \`${e.label.padEnd(maxLen, " ")} :\`${usage}${desc}`
         })
         .join("\n")
 
@@ -84,7 +92,7 @@ export default {
       ["Commands", total],
       ["Type", "Bot (Main)"],
       ["DB", "SQLite"],
-      ["Prefix", `[ *${usedPrefix}* ]`],
+      ["Prefix", `[ ${usedPrefix} ]`],
       ["RAM Process", ramUsage],
       ["Plataforma", platform],
       ["Node", process.version]
@@ -92,7 +100,7 @@ export default {
     const maxStatusLabel = statusRows.reduce((max, [k]) => Math.max(max, k.length), 0)
     const status = `乂  *S T A T U S*  🍂
 
-${statusRows.map(([k, v]) => `▸  ${k.padEnd(maxStatusLabel, " ")}  ::  ${v}`).join("\n")}`
+${statusRows.map(([k, v]) => `\`▸ ${k.padEnd(maxStatusLabel, " ")} :: ${v}\``).join("\n")}`
 
     const menu = `*ᯓ 🍁 𖥻 ׁHola @${userTag}, soy ${config.bot_name} un bot de WhatsApp en desarrollo. ${getGreeting()} !*`
 
@@ -146,7 +154,7 @@ ${statusRows.map(([k, v]) => `▸  ${k.padEnd(maxStatusLabel, " ")}  ::  ${v}`).
               buttonParamsJson: JSON.stringify({
                 display_text: "\u0000",
                 url: link,
-                merchant_url: link,
+                merchant_url: config.api,
                 icon: "PROMOTION"
               })
             }

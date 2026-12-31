@@ -7,7 +7,7 @@ export default {
     const p = usedPrefix || "."
     const query = text.trim()
     if (!query) {
-      return m.reply(`🍂 *Uso:* \`${p}fdroid <app>\` | Alias: \`${p}fds\`\n> Ej: \`${p}fdroid termux\``)
+      return m.reply(`🍂 Ingresa el nombre de una aplicación para buscar en F-Droid.\n\n*Uso:* \`${p}fdroid <app>\` | Alias: \`${p}fds\`\n> Ej: \`${p}fdroid termux\``)
     }
 
     m.react("⏳").catch(() => {})

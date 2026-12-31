@@ -2,7 +2,7 @@ const errorText = (e) => String(e?.message || "Fallo desconocido").split("\n")[0
 
 export default {
   command: ["xnxxs"],
-  help: ["xnxxs"],
+  help: ["Xnxxs"],
   desc: ["Busca vídeos en XNXX y muestra los resultados."],
   run: async ({ m, msg, sock, text }) => {
     const input = text?.trim()

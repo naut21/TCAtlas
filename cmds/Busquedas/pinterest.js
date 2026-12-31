@@ -1,13 +1,16 @@
 export default {
-  command: ["pinterest", "pin", "pinvid"],
-  help: ["Pinterest", "Pinvid"],
-  desc: ["Busca imágenes en Pinterest.", "Busca videos en Pinterest."],
-  usage: ["<búsqueda> [cantidad]", "<búsqueda> [cantidad]"],
-  run: async ({ m, sock, command, text }) => {
-    const raw = text.trim()
+  command: ["pinterest", "pin"],
+  help: ["Pinterest"],
+  desc: ["Busca imágenes o videos en Pinterest."],
+  usage: ["<búsqueda> [cantidad] [--image | --video]"],
+  run: async ({ m, sock, text }) => {
+    let raw = text.trim()
     if (!raw) return m.reply("🍂 Ingresa lo que deseas buscar en Pinterest.")
 
-    const isVideo = command === "pinvid"
+    const flagMatch = raw.match(/\s+--(image|video)$/i)
+    const isVideo = flagMatch?.[1]?.toLowerCase() === "video"
+    if (flagMatch) raw = raw.slice(0, -flagMatch[0].length).trim()
+
     const countMatch = raw.match(/\s+(\d+)$/)
     const count = countMatch ? Math.min(Math.max(Number(countMatch[1]), 1), 10) : 5
     const query = countMatch ? raw.slice(0, -countMatch[0].length).trim() : raw

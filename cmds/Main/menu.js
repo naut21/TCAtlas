@@ -145,7 +145,7 @@ ${statusRows.map(([k, v]) => `\`▸ ${k.padEnd(maxStatusLabel, " ")} ::\` ${v}`)
               name: "quick_reply",
               buttonParamsJson: JSON.stringify({
                 display_text: "\u0000",
-                id: ".code",
+                id: ".status",
                 icon: "REVIEW"
               })
             },

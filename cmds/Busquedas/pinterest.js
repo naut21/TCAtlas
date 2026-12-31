@@ -5,7 +5,7 @@ export default {
   usage: ["<búsqueda> [cantidad] [--image | --video]"],
   run: async ({ m, sock, text, usedPrefix = "." }) => {
     const p = usedPrefix || "."
-    const usage = `🍂 *Uso:* \`${p}pin <búsqueda> [1-10] [--image | --video]\`\n> Ej: \`${p}pin gatos 3 --video\``
+    const usage = `🍂 Ingresa lo que deseas buscar en Pinterest.\n\n*Uso:* \`${p}pin <búsqueda> [1-10] [--image | --video]\`\n> Ej: \`${p}pin gatos 3 --video\``
 
     let raw = text.trim()
     if (!raw) return m.reply(usage)

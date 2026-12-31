@@ -69,12 +69,12 @@ export default {
       const items = entries
         .map((e) => {
           const usage = e.usageText
-            ? wrap(e.usageText, 22).map((l) => `\n│  \`  ${l}\``).join("")
+            ? wrap(e.usageText, 22).map((l) => `\n│    ${l}`).join("")
             : ""
           const desc = e.descText
             ? wrap(e.descText, 30).map((l) => `\n│  ${toSmallCaps(l)}`).join("")
             : ""
-          return `│  \`${e.label.padEnd(maxLen, " ")} :\`${usage}${desc}`
+          return `│  *${e.label.padEnd(ma xLen, " ")} :*${usage}${desc}`
         })
         .join("\n")
 
@@ -100,7 +100,7 @@ export default {
     const maxStatusLabel = statusRows.reduce((max, [k]) => Math.max(max, k.length), 0)
     const status = `乂  *S T A T U S*  🍂
 
-${statusRows.map(([k, v]) => `\`▸ ${k.padEnd(maxStatusLabel, " ")} :: ${v}\``).join("\n")}`
+${statusRows.map(([k, v]) => `\`▸ ${k.padEnd(maxStatusLabel, " ")} ::\` ${v}`).join("\n")}`
 
     const menu = `*ᯓ 🍁 𖥻 ׁHola @${userTag}, soy ${config.bot_name} un bot de WhatsApp en desarrollo. ${getGreeting()} !*`
 
@@ -145,7 +145,7 @@ ${statusRows.map(([k, v]) => `\`▸ ${k.padEnd(maxStatusLabel, " ")} :: ${v}\``)
               name: "quick_reply",
               buttonParamsJson: JSON.stringify({
                 display_text: "\u0000",
-                id: ".status",
+                id: ".code",
                 icon: "REVIEW"
               })
             },

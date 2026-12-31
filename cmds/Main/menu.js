@@ -95,7 +95,8 @@ export default {
       ["Prefix", `[ ${usedPrefix} ]`],
       ["RAM Process", ramUsage],
       ["Plataforma", platform],
-      ["Node", process.version]
+      ["Node", process.version],
+      ["Github", "https://github.com/naut21/TCAtlas"]
     ]
     const maxStatusLabel = statusRows.reduce((max, [k]) => Math.max(max, k.length), 0)
     const status = `     乂  *S T A T U S*  🍂

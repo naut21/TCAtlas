@@ -155,6 +155,7 @@ ${statusRows.map(([k, v]) => `\`▸ ${k.padEnd(maxStatusLabel, " ")} ::\` ${v}`)
                 display_text: "\u0000",
                 url: config.api,
                 merchant_url: config.api,
+                webview_interaction: true,
                 icon: "PROMOTION"
               })
             }

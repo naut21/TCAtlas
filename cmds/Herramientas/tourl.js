@@ -1,20 +1,21 @@
 import { createHash } from "crypto"
-import { downloadMediaMessage } from "baileys"
+import { downloadMediaMessage, getContentType, normalizeMessageContent } from "baileys"
+import { get } from "../../lib/cache.js"
 
 export default {
   command: ["tourl"],
   help: ["Tourl"],
-  desc: ["Sube cualquier media y devuelve un enlace."],
+  desc: ["Sube cualquier media y devuelve enlaces de los servicios disponibles."],
   usage: ["[pone | sylphy | up1 | uguu]"],
   run: async ({ m, sock, args, usedPrefix = "." }) => {
     const p = usedPrefix || "."
-    const target = m.isMedia ? m : (m.quoted?.isMedia ? m.quoted : null)
+    const target = findMedia(m)
     if (!target) {
       return m.reply(`🍂 Responde o envía una imagen, video, audio, sticker o documento.\n\n*Uso:* \`${p}tourl [pone | sylphy | up1 | uguu]\`\n> Ej: \`${p}tourl\``)
     }
 
     const choice = (args[0] || "").toLowerCase()
-    const order = choice && hosts[choice] ? [choice] : ["pone", "sylphy", "up1", "uguu"]
+    const selected = choice && hosts[choice] ? [choice] : Object.keys(hosts)
 
     m.react("⏳").catch(() => {})
     try {
@@ -24,28 +25,25 @@ export default {
         {},
         { reuploadRequest: sock.updateMediaMessage }
       )
-      const mime = (target.mimetype || "application/octet-stream").split(";")[0].trim()
-      const rawName = target.message?.[target.type]?.fileName || `file.${extFromMime(mime)}`
+      const mediaObj = target.message[target.type]
+      const mime = (mediaObj?.mimetype || defaultMimes[target.type] || "application/octet-stream").split(";")[0].trim()
+      const rawName = mediaObj?.fileName || `file.${extFromMime(mime)}`
       const name = String(rawName).replace(/[^a-zA-Z0-9.\-_]/g, "_") || "file.bin"
 
-      let uploaded
-      let lastErr
-      for (const host of order) {
-        try {
-          uploaded = await hosts[host](buffer, name, mime)
-          break
-        } catch (e) {
-          lastErr = e
-        }
+      const settled = await Promise.allSettled(
+        selected.map((host) => hosts[host](buffer, name, mime))
+      )
+      const ok = settled.filter((r) => r.status === "fulfilled").map((r) => r.value)
+      if (!ok.length) {
+        const firstErr = settled.find((r) => r.status === "rejected")?.reason
+        throw firstErr || new Error("No se pudo subir el archivo.")
       }
-      if (!uploaded) throw lastErr || new Error("No se pudo subir el archivo.")
 
+      const lines = ok.map((u) => `- *${u.host}* (${u.duration})\n  ${u.url}`).join("\n\n")
       const text =
         "`乂 Tourl` 🌿\n\n" +
-        `- *Servidor ::* ${uploaded.host}\n` +
-        `- *Duración ::* ${uploaded.duration}\n` +
-        `- *Tamaño ::* ${formatSize(buffer.length)}\n` +
-        `- *URL ::* ${uploaded.url}\n\n` +
+        `- *Tamaño ::* ${formatSize(buffer.length)}\n\n` +
+        `${lines}\n\n` +
         `> ${cf.bot_name}`
 
       await m.reply(text)
@@ -58,6 +56,22 @@ export default {
 }
 
 const CHUNK_SIZE = 10 * 1024 * 1024
+
+const mediaTypes = new Set([
+  "imageMessage",
+  "videoMessage",
+  "audioMessage",
+  "documentMessage",
+  "stickerMessage"
+])
+
+const defaultMimes = {
+  imageMessage: "image/jpeg",
+  videoMessage: "video/mp4",
+  audioMessage: "audio/mpeg",
+  documentMessage: "application/octet-stream",
+  stickerMessage: "image/webp"
+}
 
 const mimeExts = {
   "image/jpeg": "jpg",
@@ -75,10 +89,50 @@ const mimeExts = {
 
 const extFromMime = (mime) => mimeExts[mime] || mime.split("/")[1] || "bin"
 
+function extractMedia(rawMsg, key) {
+  if (!rawMsg) return null
+  const normalized = normalizeMessageContent(rawMsg)
+  const type = getContentType(normalized)
+  if (!type || !mediaTypes.has(type)) return null
+  if (!normalized[type]?.mediaKey && !normalized[type]?.directPath && !normalized[type]?.url) return null
+  return { key, message: normalized, type }
+}
+
+function findMedia(m) {
+  const direct = extractMedia(m?.message, m?.key) || extractMedia(m?.raw?.message, m?.key)
+  if (direct) return direct
+
+  const q = m?.quoted
+  if (q) {
+    const quotedHit = extractMedia(q.message, q.key) || extractMedia(q.raw?.message, q.key)
+    if (quotedHit) return quotedHit
+
+    const cached = get(q.id)?.message
+    const cachedHit = extractMedia(cached, q.key)
+    if (cachedHit) return cachedHit
+  }
+
+  return null
+}
+
 function formatSize(bytes) {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+}
+
+async function uploadPone(buffer, name, mime) {
+  const form = new FormData()
+  form.append("files[]", new Blob([buffer], { type: mime }), name)
+  const res = await fetch("https://pone.rs/upload", {
+    method: "POST",
+    body: form,
+    signal: AbortSignal.timeout(60000)
+  })
+  const data = await res.json().catch(() => null)
+  const url = data?.files?.[0]?.url
+  if (!res.ok || !url) throw new Error(data?.description || `pone.rs HTTP ${res.status}`)
+  return { host: "pone.rs", url, duration: "Permanente" }
 }
 
 async function uploadSylphy(buffer, name, mime) {
@@ -161,20 +215,6 @@ async function uploadUp1(buffer, name, mime) {
   })
   if (!done?.url) throw new Error("up1 sin URL")
   return { host: "up1.sr00.workers.dev", url: done.url, duration: "Permanente" }
-}
-
-async function uploadPone(buffer, name, mime) {
-  const form = new FormData()
-  form.append("files[]", new Blob([buffer], { type: mime }), name)
-  const res = await fetch("https://pone.rs/upload", {
-    method: "POST",
-    body: form,
-    signal: AbortSignal.timeout(60000)
-  })
-  const data = await res.json().catch(() => null)
-  const url = data?.files?.[0]?.url
-  if (!res.ok || !url) throw new Error(data?.description || `pone.rs HTTP ${res.status}`)
-  return { host: "pone.rs", url, duration: "Permanente" }
 }
 
 const hosts = {

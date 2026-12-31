@@ -47,7 +47,7 @@ export default {
         isVideoWithAudio ? toSound(buffer, MAX_SECONDS).catch(() => null) : null
       ])
 
-      const sticker = await addExif(rawSticker, pack, author)
+      const sticker = await addExif(rawSticker, pack, author).catch(() => rawSticker)
       await sock.sendMessage(msg.chat, {
         sticker,
         ...(sound ? { sound } : {})
@@ -62,28 +62,24 @@ export default {
   }
 }
 
-async function addExif(buffer, pack, author) {
-  try {
-    const img = new webp.Image()
-    await img.load(buffer)
-    const json = Buffer.from(JSON.stringify({
-      "sticker-pack-id": "tusum-bot",
-      "sticker-pack-name": pack || "",
-      "sticker-pack-publisher": author || "",
-      emojis: [""]
-    }))
-    const head = Buffer.from([
-      0x49, 0x49, 0x2a, 0x00, 0x08, 0x00, 0x00, 0x00,
-      0x01, 0x00, 0x41, 0x57, 0x07, 0x00, 0x00, 0x00,
-      0x00, 0x00, 0x16, 0x00, 0x00, 0x00
-    ])
-    const data = Buffer.concat([head, json])
-    data.writeUIntLE(json.length, 14, 4)
-    img.exif = data
-    return await img.save(null)
-  } catch {
-    return buffer
-  }
+export async function addExif(buffer, pack, author) {
+  const img = new webp.Image()
+  await img.load(buffer)
+  const json = Buffer.from(JSON.stringify({
+    "sticker-pack-id": "tusum-bot",
+    "sticker-pack-name": pack || "",
+    "sticker-pack-publisher": author || "",
+    emojis: [""]
+  }))
+  const head = Buffer.from([
+    0x49, 0x49, 0x2a, 0x00, 0x08, 0x00, 0x00, 0x00,
+    0x01, 0x00, 0x41, 0x57, 0x07, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x16, 0x00, 0x00, 0x00
+  ])
+  const data = Buffer.concat([head, json])
+  data.writeUIntLE(json.length, 14, 4)
+  img.exif = data
+  return img.save(null)
 }
 
 function ffmpeg(args) {

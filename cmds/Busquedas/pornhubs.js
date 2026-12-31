@@ -2,7 +2,7 @@ const errorText = (e) => String(e?.message || "Fallo desconocido").split("\n")[0
 
 export default {
   command: ["phubs", "phs", "pornhubs"],
-  help: ["pornhubs"],
+  help: ["Pornhubs"],
   desc: ["Busca vídeos en Pornhub y muestra los resultados."],
   run: async ({ m, msg, sock, text }) => {
     const input = text?.trim()

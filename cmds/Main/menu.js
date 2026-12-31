@@ -102,7 +102,7 @@ export default {
 
 ${statusRows.map(([k, v]) => `\`▸ ${k.padEnd(maxStatusLabel, " ")} ::\` ${v}`).join("\n")}`
 
-    const menu = `*ᯓ 🍁 𖥻 ׁHola @${userTag}, soy ${config.bot_name} un bot de WhatsApp en desarrollo. ${getGreeting()} !*`
+    const menu = `*ᯓ 🍁 𖥻 ׁHola @${userTag}, soy ${config.bot_name} un bot de WhatsApp en desarrollo. ${getGreeting()} !*\n`
 
     const { imageMessage } = await prepareWAMessageMedia(
       { image: { url: config.bot_image } },
@@ -120,7 +120,7 @@ ${statusRows.map(([k, v]) => `\`▸ ${k.padEnd(maxStatusLabel, " ")} ::\` ${v}`)
           text: menu
         },
         footer: {
-          text: `${status}\n${readMore}\n${body}`
+          text: `${status}\n─────────────────────\n${readMore}\n${body}`
         },
         contextInfo: {
           mentionedJid: [sender]

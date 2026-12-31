@@ -3,9 +3,18 @@ export default {
   help: ["Spsearch"],
   desc: ["Busca canciones en Spotify."],
   usage: "<búsqueda>",
-  run: async ({ m, sock, text }) => {
+  run: async ({ m, sock, text, usedPrefix = "." }) => {
+    const p = usedPrefix || "."
     const query = text.trim()
-    if (!query) return m.reply("🍂 Ingresa el nombre de una canción para buscar en Spotify.")
+    if (!query) {
+      return m.reply(
+        `\`乂 Spotify Search\` 🍂\n\n` +
+        `- *Uso ::* \`${p}spsearch <canción o artista>\`\n` +
+        `- *Alias ::* \`${p}sps\`, \`${p}spotifysearch\`\n` +
+        `- *Ejemplo ::* \`${p}spsearch bad bunny\`\n\n` +
+        `> ${cf.bot_name}`
+      )
+    }
 
     m.react("⏳").catch(() => {})
     try {

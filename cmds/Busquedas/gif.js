@@ -22,15 +22,15 @@ export default {
   command: ["gif"],
   help: ["Gif"],
   desc: ["Busca GIFs variados en Giphy y Tenor."],
-  usage: ["<búsqueda> [1-12]"],
+  usage: ["<búsqueda> [1-6]"],
   run: async ({ m, sock, text, usedPrefix = "." }) => {
     const p = usedPrefix || "."
-    const usage = `🍂 Ingresa lo que deseas buscar en GIF.\n\n*Uso:* \`${p}gif <búsqueda> [1-12]\`\n> Ej: \`${p}gif cat\``
+    const usage = `🍂 Ingresa lo que deseas buscar en GIF.\n\n*Uso:* \`${p}gif <búsqueda> [1-6]\`\n> Ej: \`${p}gif cat\``
     let raw = text.trim()
     if (!raw) return m.reply(usage)
 
     const countMatch = raw.match(/\s+(\d+)$/)
-    const count = countMatch ? Math.min(Math.max(Number(countMatch[1]), 1), 12) : 12
+    const count = countMatch ? Math.min(Math.max(Number(countMatch[1]), 1), 6) : 6
     const query = countMatch ? raw.slice(0, -countMatch[0].length).trim() : raw
     if (!query) return m.reply(usage)
 
@@ -44,17 +44,9 @@ export default {
       if (!list.length) return m.reply("🍂 No se encontraron GIFs.")
 
       const title = `🌿 *GIF:* ${query}`
-      if (list.length === 1) {
-        await sock.sendMessage(m.chat, { video: { url: list[0].url }, gifPlayback: true, caption: title }, { quoted: m.raw })
-      } else {
-        const album = await sock.sendMessage(m.chat, {
-          album: { expectedImageCount: 0, expectedVideoCount: list.length }
-        }, { quoted: m.raw })
-
-        for (let i = 0; i < list.length; i++) {
-          const caption = i === 0 ? title : undefined
-          await sock.sendMessage(m.chat, { video: { url: list[i].url }, gifPlayback: true, caption, albumParentKey: album.key })
-        }
+      for (let i = 0; i < list.length; i++) {
+        const caption = i === 0 ? title : undefined
+        await sock.sendMessage(m.chat, { video: { url: list[i].url }, gifPlayback: true, caption }, { quoted: m.raw })
       }
       m.react("✅").catch(() => {})
     } catch (e) {

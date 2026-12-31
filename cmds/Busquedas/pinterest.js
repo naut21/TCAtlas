@@ -9,20 +9,33 @@ export default {
 
     const isVideo = command === "pinvid"
     const countMatch = raw.match(/\s+(\d+)$/)
-    const count = countMatch ? Math.min(Math.max(Number(countMatch[1]), 1), 5) : 1
+    const count = countMatch ? Math.min(Math.max(Number(countMatch[1]), 1), 10) : 5
     const query = countMatch ? raw.slice(0, -countMatch[0].length).trim() : raw
     if (!query) return m.reply("🍂 Ingresa lo que deseas buscar en Pinterest.")
 
     m.react("⏳").catch(() => {})
     try {
-      const type = isVideo ? "video" : "image"
-      const res = await api.search.pinterest(query, type)
+      const res = await api.search.pinterest(query, isVideo ? "video" : "image")
       const files = (Array.isArray(res?.files) ? res.files : []).filter(Boolean).slice(0, count)
       if (!files.length) return m.reply("🍂 No se encontraron resultados en Pinterest.")
 
-      for (let i = 0; i < files.length; i++) {
-        const caption = i === 0 ? `🌿 *Pinterest:* ${res?.query || query}` : undefined
-        await sock.sendMessage(m.chat, isVideo ? { video: { url: files[i] }, caption } : { image: { url: files[i] }, caption }, { quoted: m.raw })
+      const title = `🌿 *Pinterest:* ${res?.query || query}`
+      if (files.length === 1) {
+        const media = isVideo ? { video: { url: files[0] }, caption: title } : { image: { url: files[0] }, caption: title }
+        await sock.sendMessage(m.chat, media, { quoted: m.raw })
+      } else {
+        const album = await sock.sendMessage(m.chat, {
+          album: {
+            expectedImageCount: isVideo ? 0 : files.length,
+            expectedVideoCount: isVideo ? files.length : 0
+          }
+        }, { quoted: m.raw })
+
+        for (let i = 0; i < files.length; i++) {
+          const caption = i === 0 ? title : undefined
+          const media = isVideo ? { video: { url: files[i] }, caption } : { image: { url: files[i] }, caption }
+          await sock.sendMessage(m.chat, { ...media, albumParentKey: album.key })
+        }
       }
       m.react("✅").catch(() => {})
     } catch (e) {

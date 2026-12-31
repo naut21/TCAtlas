@@ -1,6 +1,6 @@
+import webp from "node-webpmux"
 import { downloadMediaMessage, normalizeMessageContent } from "baileys"
 import { get } from "../../lib/cache.js"
-import { addExif } from "./sticker.js"
 
 export default {
   command: ["smeta", "setmeta"],
@@ -43,4 +43,24 @@ export default {
       }, { quoted: msg.raw })
     }
   }
+}
+
+async function addExif(buffer, pack, author) {
+  const img = new webp.Image()
+  await img.load(buffer)
+  const json = Buffer.from(JSON.stringify({
+    "sticker-pack-id": "tusum-bot",
+    "sticker-pack-name": pack || "",
+    "sticker-pack-publisher": author || "",
+    emojis: [""]
+  }))
+  const head = Buffer.from([
+    0x49, 0x49, 0x2a, 0x00, 0x08, 0x00, 0x00, 0x00,
+    0x01, 0x00, 0x41, 0x57, 0x07, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x16, 0x00, 0x00, 0x00
+  ])
+  const data = Buffer.concat([head, json])
+  data.writeUIntLE(json.length, 14, 4)
+  img.exif = data
+  return img.save(null)
 }

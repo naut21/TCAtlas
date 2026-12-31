@@ -40,7 +40,7 @@ export default {
       }
 
       const lines = ok.map((u) => `*${u.host}*\n> » *${u.duration}*\n> ${u.url}`).join("\n\n")
-      await m.reply(`\`乂 Tourl\` · *${formatSize(buffer.length)}*\n\n${lines}`)
+      await m.reply(`\`乂 Tourl\` / *${formatSize(buffer.length)}*\n\n${lines}`)
       m.react("✅").catch(() => {})
     } catch (e) {
       m.react("🍂").catch(() => {})

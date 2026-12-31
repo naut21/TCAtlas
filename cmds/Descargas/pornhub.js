@@ -6,7 +6,7 @@ const isPornhubUrl = (text) => /pornhub\.com\/view_video\.php\?viewkey=/i.test(t
 
 export default {
   command: ["phub", "pornhub", "ph"],
-  help: ["pornhub"],
+  help: ["Pornhub"],
   desc: ["Busca y descarga un vídeo de Pornhub."],
   run: async ({ m, msg, sock, text }) => {
     const input = text?.trim()

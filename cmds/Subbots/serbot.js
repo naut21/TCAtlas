@@ -2,15 +2,6 @@ import QRCode from "qrcode"
 
 if (!globalThis.hasSub) await import("../../lib/subbot.js")
 
-const COOLDOWN_MS = 60_000
-const cooldowns = new Map()
-
-const digits = (v) => String(v || "").split("@")[0].split(":")[0].replace(/\D/g, "")
-
-const autoDelete = (sock, chat, sent) => {
-  if (sent?.key) setTimeout(() => sock.sendMessage(chat, { delete: sent.key }).catch(() => {}), COOLDOWN_MS)
-}
-
 export default {
   command: ["code", "qr"],
   help: ["Code", "Qr"],
@@ -84,4 +75,13 @@ export default {
       }
     })
   }
+}
+
+const COOLDOWN_MS = 60_000
+const cooldowns = new Map()
+
+const digits = (v) => String(v || "").split("@")[0].split(":")[0].replace(/\D/g, "")
+
+const autoDelete = (sock, chat, sent) => {
+  if (sent?.key) setTimeout(() => sock.sendMessage(chat, { delete: sent.key }).catch(() => {}), COOLDOWN_MS)
 }

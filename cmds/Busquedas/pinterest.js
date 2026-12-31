@@ -3,9 +3,18 @@ export default {
   help: ["Pinterest"],
   desc: ["Busca imágenes o videos en Pinterest."],
   usage: ["<búsqueda> [cantidad] [--image | --video]"],
-  run: async ({ m, sock, text }) => {
+  run: async ({ m, sock, text, usedPrefix = "." }) => {
+    const p = usedPrefix || "."
+    const usage =
+      `\`乂 Pinterest\` 🍂\n\n` +
+      `- *Uso ::* \`${p}pin <búsqueda> [1-10] [--image | --video]\`\n` +
+      `- *Por defecto ::* 5 imágenes en álbum\n` +
+      `- *Imágenes ::* \`${p}pin gatos 3 --image\`\n` +
+      `- *Videos ::* \`${p}pin dog 4 --video\`\n\n` +
+      `> ${cf.bot_name}`
+
     let raw = text.trim()
-    if (!raw) return m.reply("🍂 Ingresa lo que deseas buscar en Pinterest.")
+    if (!raw) return m.reply(usage)
 
     const flagMatch = raw.match(/\s+--(image|video)$/i)
     const isVideo = flagMatch?.[1]?.toLowerCase() === "video"
@@ -14,7 +23,7 @@ export default {
     const countMatch = raw.match(/\s+(\d+)$/)
     const count = countMatch ? Math.min(Math.max(Number(countMatch[1]), 1), 10) : 5
     const query = countMatch ? raw.slice(0, -countMatch[0].length).trim() : raw
-    if (!query) return m.reply("🍂 Ingresa lo que deseas buscar en Pinterest.")
+    if (!query) return m.reply(usage)
 
     m.react("⏳").catch(() => {})
     try {

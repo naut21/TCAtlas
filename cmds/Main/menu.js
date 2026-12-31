@@ -54,36 +54,30 @@ export default {
       (sum, cat) => sum + cmdsByCategory[cat].reduce((n, c) => n + (c.help?.length || 0), 0),
       0
     )
-    const maxLen = categories.reduce((max, cat) => {
-      const localMax = cmdsByCategory[cat]
-        .filter((c) => c.help?.length)
-        .flatMap((c) =>
-          c.help.map((name, i) => {
-            const usageText = c.usage?.[i] || c.usage?.[0] || ""
-            const usage = usageText ? ` ${usageText}` : ""
-            return `› ${name}${usage}`.length
-          })
-        )
-        .reduce((m2, len) => Math.max(m2, len), 0)
-      return Math.max(max, localMax)
-    }, 0)
 
     const renderSection = (cat) => {
       const icon = iconFor(cat)
       const title = cat.toUpperCase().split("").join(" ")
-      const items = cmdsByCategory[cat]
+      const entries = cmdsByCategory[cat]
         .filter((c) => c.help?.length)
         .flatMap((c) =>
           c.help.map((name, i) => {
             const usageText = c.usage?.[i] || c.usage?.[0] || ""
             const usage = usageText ? ` ${usageText}` : ""
             const label = `› ${name}${usage}`
-            const padded = label.padEnd(maxLen, " ")
             const descText = c.desc?.[i] ?? c.desc?.[0] ?? ""
-            const desc = descText ? `\n│  *${toSmallCaps(descText)}*` : ""
-            return `│  \`${padded} :\`${desc}`
+            return { label, descText }
           })
         )
+
+      const maxLen = entries.reduce((m, e) => Math.max(m, e.label.length), 0)
+
+      const items = entries
+        .map((e) => {
+          const padded = e.label.padEnd(maxLen, " ")
+          const desc = e.descText ? `\n│  *${toSmallCaps(e.descText)}*` : ""
+          return `│  \`${padded} :\`${desc}`
+        })
         .join("\n")
 
       return `┌  ${icon}  *${title}*\n│\n${items}\n│\n└─────────────────────`
@@ -105,91 +99,98 @@ export default {
       ["Plataforma", platform],
       ["Node", process.version]
     ]
-    const maxStatusLabel = statusRows.reduce((m2, [k]) => Math.max(m2, k.length), 0)
-    const status = `
-乂  *S T A T U S*  🍂
+    const maxStatusLabel = statusRows.reduce((m, [k]) => Math.max(m, k.length), 0)
+    const status = `乂  *S T A T U S*  🍂
 
-${statusRows.map(([k, v]) => `▸  ${k.padEnd(maxStatusLabel, " ")}  ::  ${v}`).join("\n")}
-`
+${statusRows.map(([k, v]) => `▸  ${k.padEnd(maxStatusLabel, " ")}  ::  ${v}`).join("\n")}`
 
-    const textt = `*ᯓ 🍁 𖥻 ׁHola @${userTag}, soy ${config.bot_name} un bot de WhatsApp en desarrollo. ${getGreeting()} !*`
+    const menu = `*ᯓ 🍁 𖥻 ׁHola @${userTag}, soy ${config.bot_name} un bot de WhatsApp en desarrollo. ${getGreeting()} !*`
 
     const { imageMessage } = await prepareWAMessageMedia(
       { image: { url: config.bot_image } },
-      { upload: sock.waUploadToServer }
-    )
-
-    await sock.relayMessage(
-      msg.chat,
-      {
-        interactiveMessage: {
-          header: {
-            title: "",
-            imageMessage,
-            hasMediaAttachment: true
-          },
-          body: { text: textt },
-          footer: { text: status + "\n" + body },
-          nativeFlowMessage: {
-            buttons: [
-              btn("quick_reply", {
-                display_text: "Estado del Bot",
-                id: `${usedPrefix}status`,
-                icon: "REVIEW"
-              }),
-              btn("cta_url", {
-                display_text: "Grupo Oficial",
-                url: config.group,
-                merchant_url: config.group,
-                icon: "PROMOTION"
-              }),
-              btn("cta_url", {
-                display_text: "Sylphy API",
-                url: config.api,
-                merchant_url: config.api,
-                webview_interaction: true,
-                icon: "DOCUMENT"
-              })
-            ],
-            messageParamsJson: JSON.stringify({
-              bottom_sheet: {
-                in_thread_buttons_limit: 0,
-                divider_indices: [1, 2],
-                list_title: config.bot_name,
-                button_title: "Click Here"
-              }
-            }),
-            messageVersion: 1
-          },
-          contextInfo: {
-            mentionedJid: [sender, ...creatorJids],
-            stanzaId: msg.raw.key.id,
-            participant: sender,
-            quotedMessage: msg.raw.message
-          }
-        }
-      },
-      {
-        additionalNodes: [
-          {
-            tag: "biz",
-            attrs: {},
-            content: [
+      { upload: sock.waUploadToServer })
+const content = {
+  interactiveMessage: {
+    header: {
+      title: ' ',
+      hasMediaAttachment: true,
+      imageMessage
+    },
+    body: {
+      text: menu
+    },
+    footer: {
+      text: status + body
+    },
+    contextInfo: {
+      mentionedJid: [m.sender]
+    },
+    nativeFlowMessage: {
+      buttons: [
+        { name: '' },
+        {
+          name: 'single_select',
+          buttonParamsJson: JSON.stringify({
+            title: '\u0000',
+            sections: [
               {
-                tag: "interactive",
-                attrs: { type: "native_flow", v: "1" },
-                content: [
-                  {
-                    tag: "native_flow",
-                    attrs: { v: "9", name: "mixed" }
-                  }
+                title: cf.bot_name,
+                highlight_label: '🪴',
+                rows: [
+                { title: 'Ser Subbot', id: '.code' }
                 ]
               }
             ]
-          }
-        ]
-      }
-    )
+          })
+        },
+        {
+          name: 'quick_reply',
+          buttonParamsJson: JSON.stringify({
+            display_text: '\u0000',
+            id: '.code',
+            icon: 'REVIEW'
+          })
+        },
+        {
+          name: 'cta_url',
+          buttonParamsJson: JSON.stringify({
+            display_text: '\u0000',
+            url: link,
+            merchant_url: cf.api,
+            icon: 'PROMOTION'
+          })
+        }
+      ],
+      messageParamsJson: JSON.stringify({
+        limited_time_offer: {
+          text: cf.bot_name,
+          url: link
+        }
+      })
+    }
+  }
+}
+const msg = generateWAMessageFromContent(jid, content, {
+  userJid: sock.user.id,
+  quoted: m
+})
+
+await sock.relayMessage(m.chat, msg.message, {
+  messageId: msg.key.id,
+  additionalNodes: [
+    {
+      tag: 'biz',
+      attrs: {},
+      content: [
+        {
+          tag: 'interactive',
+          attrs: { type: 'native_flow', v: '1' },
+          content: [{ tag: 'native_flow', attrs: { v: '9', name: 'mixed' } }]
+        }
+      ]
+    }
+  ]
+})
   }
 }
 

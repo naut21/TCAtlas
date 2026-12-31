@@ -1,5 +1,4 @@
-
-import { prepareWAMessageMedia } from "baileys"
+import { prepareWAMessageMedia, generateWAMessageFromContent } from "baileys"
 import os from "os"
 import { config } from "../../config.js"
 
@@ -24,11 +23,6 @@ const toSmallCaps = (str = "") => {
   return String(str).split("").map((ch) => map[ch.toLowerCase()] || ch).join("")
 }
 
-const btn = (name, params) => ({
-  name,
-  buttonParamsJson: JSON.stringify(params)
-})
-
 export default {
   command: ["menu", "help", "allmenu"],
   help: ["Menu"],
@@ -36,13 +30,9 @@ export default {
   run: async ({ m, msg, sock, usedPrefix = "." }) => {
     m.react("🪴").catch(() => {})
 
-    const sender = String(msg.sender || "")
+    const sender = String(msg.sender || m.sender || "")
     const userTag = sender.split("@")[0].split(":")[0]
-    const creators = [config.creator]
-      .flat()
-      .map((c) => String(c).split("@")[0].split(":")[0].replace(/\D/g, ""))
-      .filter(Boolean)
-    const creatorJids = creators.map((n) => `${n}@s.whatsapp.net`)
+    const link = config.link || "https://github.com"
 
     const categories = Object.keys(cmdsByCategory).sort((a, b) => {
       if (a.toLowerCase() === "main") return -1
@@ -70,7 +60,7 @@ export default {
           })
         )
 
-      const maxLen = entries.reduce((m, e) => Math.max(m, e.label.length), 0)
+      const maxLen = entries.reduce((max, e) => Math.max(max, e.label.length), 0)
 
       const items = entries
         .map((e) => {
@@ -99,7 +89,7 @@ export default {
       ["Plataforma", platform],
       ["Node", process.version]
     ]
-    const maxStatusLabel = statusRows.reduce((m, [k]) => Math.max(m, k.length), 0)
+    const maxStatusLabel = statusRows.reduce((max, [k]) => Math.max(max, k.length), 0)
     const status = `乂  *S T A T U S*  🍂
 
 ${statusRows.map(([k, v]) => `▸  ${k.padEnd(maxStatusLabel, " ")}  ::  ${v}`).join("\n")}`
@@ -108,89 +98,90 @@ ${statusRows.map(([k, v]) => `▸  ${k.padEnd(maxStatusLabel, " ")}  ::  ${v}`).
 
     const { imageMessage } = await prepareWAMessageMedia(
       { image: { url: config.bot_image } },
-      { upload: sock.waUploadToServer })
-const content = {
-  interactiveMessage: {
-    header: {
-      title: ' ',
-      hasMediaAttachment: true,
-      imageMessage
-    },
-    body: {
-      text: menu
-    },
-    footer: {
-      text: status + body
-    },
-    contextInfo: {
-      mentionedJid: [m.sender]
-    },
-    nativeFlowMessage: {
-      buttons: [
-        { name: '' },
-        {
-          name: 'single_select',
-          buttonParamsJson: JSON.stringify({
-            title: '\u0000',
-            sections: [
-              {
-                title: cf.bot_name,
-                highlight_label: '🪴',
-                rows: [
-                { title: 'Ser Subbot', id: '.code' }
-                ]
-              }
-            ]
-          })
-        },
-        {
-          name: 'quick_reply',
-          buttonParamsJson: JSON.stringify({
-            display_text: '\u0000',
-            id: '.code',
-            icon: 'REVIEW'
-          })
-        },
-        {
-          name: 'cta_url',
-          buttonParamsJson: JSON.stringify({
-            display_text: '\u0000',
-            url: link,
-            merchant_url: cf.api,
-            icon: 'PROMOTION'
-          })
-        }
-      ],
-      messageParamsJson: JSON.stringify({
-        limited_time_offer: {
-          text: cf.bot_name,
-          url: link
-        }
-      })
-    }
-  }
-}
-const msg = generateWAMessageFromContent(jid, content, {
-  userJid: sock.user.id,
-  quoted: m
-})
+      { upload: sock.waUploadToServer }
+    )
 
-await sock.relayMessage(m.chat, msg.message, {
-  messageId: msg.key.id,
-  additionalNodes: [
-    {
-      tag: 'biz',
-      attrs: {},
-      content: [
+    const content = {
+      interactiveMessage: {
+        header: {
+          title: " ",
+          hasMediaAttachment: true,
+          imageMessage
+        },
+        body: {
+          text: menu
+        },
+        footer: {
+          text: `${status}\n\n${body}`
+        },
+        contextInfo: {
+          mentionedJid: [sender]
+        },
+        nativeFlowMessage: {
+          buttons: [
+            { name: "" },
+            {
+              name: "single_select",
+              buttonParamsJson: JSON.stringify({
+                title: "\u0000",
+                sections: [
+                  {
+                    title: config.bot_name,
+                    highlight_label: "🪴",
+                    rows: [{ title: "Ser Subbot", id: ".code" }]
+                  }
+                ]
+              })
+            },
+            {
+              name: "quick_reply",
+              buttonParamsJson: JSON.stringify({
+                display_text: "\u0000",
+                id: ".code",
+                icon: "REVIEW"
+              })
+            },
+            {
+              name: "cta_url",
+              buttonParamsJson: JSON.stringify({
+                display_text: "\u0000",
+                url: link,
+                merchant_url: link,
+                icon: "PROMOTION"
+              })
+            }
+          ],
+          messageParamsJson: JSON.stringify({
+            limited_time_offer: {
+              text: config.bot_name,
+              url: link
+            }
+          })
+        }
+      }
+    }
+
+    const waMsg = generateWAMessageFromContent(m.chat, content, {
+      userJid: sock.user.id,
+      quoted: m
+    })
+
+    await sock.relayMessage(m.chat, waMsg.message, {
+      messageId: waMsg.key.id,
+      additionalNodes: [
         {
-          tag: 'interactive',
-          attrs: { type: 'native_flow', v: '1' },
-          content: [{ tag: 'native_flow', attrs: { v: '9', name: 'mixed' } }]
+          tag: "biz",
+          attrs: {},
+          content: [
+            {
+              tag: "interactive",
+              attrs: { type: "native_flow", v: "1" },
+              content: [{ tag: "native_flow", attrs: { v: "9", name: "mixed" } }]
+            }
+          ]
         }
       ]
-    }
-  ]
-})
+    })
   }
 }
 

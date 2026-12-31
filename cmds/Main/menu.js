@@ -1,17 +1,28 @@
+
 import { prepareWAMessageMedia } from "baileys"
+import os from "os"
 import { config } from "../../config.js"
 
 const categoryIcons = {
-  main: "🍂",
-  creator: "🍃",
-  descargas: "🌾",
+  main: "🍃",
+  creator: "🪴",
+  descargas: "🌱",
   grupos: "🌳",
   subbots: "🪵",
-  stickers: "🌳",
-  general: "🌱"
+  stickers: "🍃",
+  general: "🌿"
 }
 
 const iconFor = (cat) => categoryIcons[cat.toLowerCase()] || "🌿"
+
+const toSmallCaps = (str = "") => {
+  const map = {
+    a: "ᴀ", b: "ʙ", c: "ᴄ", d: "ᴅ", e: "ᴇ", f: "ꜰ", g: "ɢ", h: "ʜ", i: "ɪ",
+    j: "ᴊ", k: "ᴋ", l: "ʟ", m: "ᴍ", n: "ɴ", o: "ᴏ", p: "ᴘ", q: "ǫ", r: "ʀ",
+    s: "ꜱ", t: "ᴛ", u: "ᴜ", v: "ᴠ", w: "ᴡ", x: "x", y: "ʏ", z: "ᴢ"
+  }
+  return String(str).split("").map((ch) => map[ch.toLowerCase()] || ch).join("")
+}
 
 const btn = (name, params) => ({
   name,
@@ -32,7 +43,6 @@ export default {
       .map((c) => String(c).split("@")[0].split(":")[0].replace(/\D/g, ""))
       .filter(Boolean)
     const creatorJids = creators.map((n) => `${n}@s.whatsapp.net`)
-    const creatorList = creators.map((n) => `> @${n}`).join("\n")
 
     const categories = Object.keys(cmdsByCategory).sort((a, b) => {
       if (a.toLowerCase() === "main") return -1
@@ -40,35 +50,69 @@ export default {
       return a.localeCompare(b)
     })
 
-    const total = categories.reduce((sum, cat) => sum + cmdsByCategory[cat].reduce((n, c) => n + (c.help?.length || 0), 0), 0)
+    const total = categories.reduce(
+      (sum, cat) => sum + cmdsByCategory[cat].reduce((n, c) => n + (c.help?.length || 0), 0),
+      0
+    )
+    const maxLen = categories.reduce((max, cat) => {
+      const localMax = cmdsByCategory[cat]
+        .filter((c) => c.help?.length)
+        .flatMap((c) =>
+          c.help.map((name, i) => {
+            const usageText = c.usage?.[i] || c.usage?.[0] || ""
+            const usage = usageText ? ` ${usageText}` : ""
+            return `› ${name}${usage}`.length
+          })
+        )
+        .reduce((m2, len) => Math.max(m2, len), 0)
+      return Math.max(max, localMax)
+    }, 0)
 
     const renderSection = (cat) => {
-      const icon = cat.toLowerCase() === "main" ? "🍁" : iconFor(cat)
+      const icon = iconFor(cat)
+      const title = cat.toUpperCase().split("").join(" ")
       const items = cmdsByCategory[cat]
         .filter((c) => c.help?.length)
-        .flatMap((c) => c.help.map((name, i) => {
-          const usageText = c.usage?.[i] || c.usage?.[0] || ""
-          const usage = usageText ? ` ${usageText}` : ""
-          const descText = c.desc?.[i] ?? c.desc?.[0] ?? ""
-          const desc = descText ? `\n> ${descText}` : ""
-          return `-  *${name}*${usage}${desc}\n`
-        }))
+        .flatMap((c) =>
+          c.help.map((name, i) => {
+            const usageText = c.usage?.[i] || c.usage?.[0] || ""
+            const usage = usageText ? ` ${usageText}` : ""
+            const label = `› ${name}${usage}`
+            const padded = label.padEnd(maxLen, " ")
+            const descText = c.desc?.[i] ?? c.desc?.[0] ?? ""
+            const desc = descText ? `\n│  *${toSmallCaps(descText)}*` : ""
+            return `│  \`${padded} :\`${desc}`
+          })
+        )
         .join("\n")
-      return `      乂 ${icon} \`${cat} cmds\` ${icon}\n\n${items}`
+
+      return `┌  ${icon}  *${title}*\n│\n${items}\n│\n└─────────────────────`
     }
 
     const body = categories.map(renderSection).join("\n\n")
 
-    const menu = `🪴 Hola @${userTag} soy ${config.bot_name}, ${getGreeting()} !
-    
-- *Uptime* :: ${clockString(process.uptime() * 1000)}
-- *Comands* :: ${total}
-- *Creators* ::
-${creatorList}
+    const uptime = clockString(process.uptime() * 1000)
+    const ramUsage = (process.memoryUsage().rss / 1024 / 1024).toFixed(1) + " MB"
+    const platform = `${os.platform()} (${os.arch()})`
 
-*乂 ᴄᴏᴍᴀɴᴅᴏs ᴅɪsᴘᴏɴɪʙʟᴇs 乂*
+    const statusRows = [
+      ["Uptime", uptime],
+      ["Commands", total],
+      ["Type", "Bot (Main)"],
+      ["DB", "SQLite"],
+      ["Prefix", `[ *${usedPrefix}* ]`],
+      ["RAM Process", ramUsage],
+      ["Plataforma", platform],
+      ["Node", process.version]
+    ]
+    const maxStatusLabel = statusRows.reduce((m2, [k]) => Math.max(m2, k.length), 0)
+    const status = `
+乂  *S T A T U S*  🍂
 
-${body}`
+${statusRows.map(([k, v]) => `▸  ${k.padEnd(maxStatusLabel, " ")}  ::  ${v}`).join("\n")}
+`
+
+    const textt = `*ᯓ 🍁 𖥻 ׁHola @${userTag}, soy ${config.bot_name} un bot de WhatsApp en desarrollo. ${getGreeting()} !*`
 
     const { imageMessage } = await prepareWAMessageMedia(
       { image: { url: config.bot_image } },
@@ -84,8 +128,8 @@ ${body}`
             imageMessage,
             hasMediaAttachment: true
           },
-          body: { text: menu },
-          footer: { text: config.bot_name },
+          body: { text: textt },
+          footer: { text: status + "\n" + body },
           nativeFlowMessage: {
             buttons: [
               btn("quick_reply", {
@@ -126,18 +170,24 @@ ${body}`
         }
       },
       {
-        additionalNodes: [{
-          tag: "biz",
-          attrs: {},
-          content: [{
-            tag: "interactive",
-            attrs: { type: "native_flow", v: "1" },
-            content: [{
-              tag: "native_flow",
-              attrs: { v: "9", name: "mixed" }
-            }]
-          }]
-        }]
+        additionalNodes: [
+          {
+            tag: "biz",
+            attrs: {},
+            content: [
+              {
+                tag: "interactive",
+                attrs: { type: "native_flow", v: "1" },
+                content: [
+                  {
+                    tag: "native_flow",
+                    attrs: { v: "9", name: "mixed" }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     )
   }

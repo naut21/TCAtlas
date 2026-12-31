@@ -90,7 +90,7 @@ export default {
     const statusRows = [
       ["Uptime", uptime],
       ["Commands", total],
-      ["Type", "Bot (Main)"],
+      //["Type", "Bot (Main)"],
       ["DB", "SQLite"],
       ["Prefix", `[ ${usedPrefix} ]`],
       ["RAM Process", ramUsage],
@@ -120,7 +120,7 @@ ${statusRows.map(([k, v]) => `\`▸ ${k.padEnd(maxStatusLabel, " ")} ::\` ${v}`)
           text: menu
         },
         footer: {
-          text: `${status}\n─────────────────────\n${readMore}\n${body}`
+          text: `${status}\n──────────────────────\n${readMore}\n${body}`
         },
         contextInfo: {
           mentionedJid: [sender]

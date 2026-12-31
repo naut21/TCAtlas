@@ -8,6 +8,7 @@ const categoryIcons = {
   descargas: "🌱",
   busquedas: "🌾",
   grupos: "🌳",
+  herramientas: "🌱",
   subbots: "🪵",
   stickers: "🍃",
   general: "🌿"

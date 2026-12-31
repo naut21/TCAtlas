@@ -6,6 +6,7 @@ const categoryIcons = {
   main: "🍃",
   creator: "🪴",
   descargas: "🌱",
+  busquedas: "🌾",
   grupos: "🌳",
   subbots: "🪵",
   stickers: "🍃",

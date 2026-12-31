@@ -3,7 +3,7 @@ const cleanResolution = (value) => String(value || "").match(/\d+p/i)?.[0] || va
 
 export default {
   command: ["xvideoss", "xvs", "xvids"],
-  help: ["xvideoss"],
+  help: ["Xvideoss"],
   desc: ["Busca vídeos en XVideos y muestra los resultados."],
   run: async ({ m, msg, sock, text }) => {
     const input = text?.trim()

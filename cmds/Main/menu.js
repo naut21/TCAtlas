@@ -74,7 +74,7 @@ export default {
           const desc = e.descText
             ? wrap(e.descText, 30).map((l) => `\n│  ${toSmallCaps(l)}`).join("")
             : ""
-          return `│  *${e.label.padEnd(ma xLen, " ")} :*${usage}${desc}`
+          return `│  \`${e.label.padEnd(maxLen, " ")} :\`${usage}${desc}`
         })
         .join("\n")
 

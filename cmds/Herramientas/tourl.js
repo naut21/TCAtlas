@@ -5,16 +5,16 @@ export default {
   command: ["tourl"],
   help: ["Tourl"],
   desc: ["Sube cualquier media y devuelve un enlace."],
-  usage: ["[sylphy | up1 | uguu]"],
+  usage: ["[pone | sylphy | up1 | uguu]"],
   run: async ({ m, sock, args, usedPrefix = "." }) => {
     const p = usedPrefix || "."
     const target = m.isMedia ? m : (m.quoted?.isMedia ? m.quoted : null)
     if (!target) {
-      return m.reply(`🍂 Responde o envía una imagen, video, audio, sticker o documento.\n\n*Uso:* \`${p}tourl [sylphy | up1 | uguu]\`\n> Ej: \`${p}tourl\``)
+      return m.reply(`🍂 Responde o envía una imagen, video, audio, sticker o documento.\n\n*Uso:* \`${p}tourl [pone | sylphy | up1 | uguu]\`\n> Ej: \`${p}tourl\``)
     }
 
     const choice = (args[0] || "").toLowerCase()
-    const order = choice && hosts[choice] ? [choice] : ["sylphy", "up1", "uguu"]
+    const order = choice && hosts[choice] ? [choice] : ["pone", "sylphy", "up1", "uguu"]
 
     m.react("⏳").catch(() => {})
     try {
@@ -163,7 +163,22 @@ async function uploadUp1(buffer, name, mime) {
   return { host: "up1.sr00.workers.dev", url: done.url, duration: "Permanente" }
 }
 
+async function uploadPone(buffer, name, mime) {
+  const form = new FormData()
+  form.append("files[]", new Blob([buffer], { type: mime }), name)
+  const res = await fetch("https://pone.rs/upload", {
+    method: "POST",
+    body: form,
+    signal: AbortSignal.timeout(60000)
+  })
+  const data = await res.json().catch(() => null)
+  const url = data?.files?.[0]?.url
+  if (!res.ok || !url) throw new Error(data?.description || `pone.rs HTTP ${res.status}`)
+  return { host: "pone.rs", url, duration: "Permanente" }
+}
+
 const hosts = {
+  pone: uploadPone,
   sylphy: uploadSylphy,
   up1: uploadUp1,
   uguu: uploadUguu

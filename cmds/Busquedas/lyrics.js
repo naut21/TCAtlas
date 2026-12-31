@@ -7,7 +7,7 @@ export default {
     const p = usedPrefix || "."
     const query = text.trim()
     if (!query) {
-      return m.reply(`🍂 Escribe el nombre de la canción para ver su letra usando \`${p}lyrics <canción>\` (también \`${p}letra\`). Ej: \`${p}lyrics thriller\`.`)
+      return m.reply(`🍂 *Uso:* \`${p}lyrics <canción>\` | Alias: \`${p}letra\`\n> Ej: \`${p}lyrics thriller\``)
     }
 
     m.react("⏳").catch(() => {})

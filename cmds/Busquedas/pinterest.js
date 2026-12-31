@@ -5,13 +5,7 @@ export default {
   usage: ["<búsqueda> [cantidad] [--image | --video]"],
   run: async ({ m, sock, text, usedPrefix = "." }) => {
     const p = usedPrefix || "."
-    const usage =
-      `\`乂 Pinterest\` 🍂\n\n` +
-      `- *Uso ::* \`${p}pin <búsqueda> [1-10] [--image | --video]\`\n` +
-      `- *Por defecto ::* 5 imágenes en álbum\n` +
-      `- *Imágenes ::* \`${p}pin gatos 3 --image\`\n` +
-      `- *Videos ::* \`${p}pin dog 4 --video\`\n\n` +
-      `> ${cf.bot_name}`
+    const usage = `🍂 Escribe lo que quieres buscar con \`${p}pin <búsqueda>\`. Puedes indicar cantidad (1-10) y añadir \`--image\` o \`--video\` al final; por defecto envía 5 imágenes en álbum. Ej: \`${p}pin gatos 3 --video\`.`
 
     let raw = text.trim()
     if (!raw) return m.reply(usage)

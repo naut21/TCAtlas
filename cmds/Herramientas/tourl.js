@@ -39,14 +39,8 @@ export default {
         throw firstErr || new Error("No se pudo subir el archivo.")
       }
 
-      const lines = ok.map((u) => `- *${u.host}* (${u.duration})\n  ${u.url}`).join("\n\n")
-      const text =
-        "`乂 Tourl` 🌿\n\n" +
-        `- *Tamaño ::* ${formatSize(buffer.length)}\n\n` +
-        `${lines}\n\n` +
-        `> ${cf.bot_name}`
-
-      await m.reply(text)
+      const lines = ok.map((u) => `*${u.host}* · ${u.duration}\n${u.url}`).join("\n\n")
+      await m.reply(`🌿 *Tourl* · ${formatSize(buffer.length)}\n\n${lines}`)
       m.react("✅").catch(() => {})
     } catch (e) {
       m.react("🍂").catch(() => {})
@@ -146,7 +140,7 @@ async function uploadSylphy(buffer, name, mime) {
   const data = await res.json().catch(() => null)
   const url = data?.data?.url
   if (!res.ok || !url) throw new Error(data?.message || `Sylphy HTTP ${res.status}`)
-  return { host: "files.sylphyy.xyz", url, duration: "Permanente" }
+  return { host: "sylphy", url, duration: "Permanente" }
 }
 
 async function uploadUguu(buffer, name, mime) {
@@ -160,7 +154,7 @@ async function uploadUguu(buffer, name, mime) {
   const data = await res.json().catch(() => null)
   const url = data?.files?.[0]?.url
   if (!res.ok || !url) throw new Error(data?.description || `Uguu HTTP ${res.status}`)
-  return { host: "uguu.me", url, duration: "3 horas" }
+  return { host: "uguu.me", url, duration: "3h" }
 }
 
 async function uploadUp1(buffer, name, mime) {
@@ -214,7 +208,9 @@ async function uploadUp1(buffer, name, mime) {
     parts
   })
   if (!done?.url) throw new Error("up1 sin URL")
-  return { host: "up1.sr00.workers.dev", url: done.url, duration: "Permanente" }
+  const handle = done.url.match(/\/file\/([^/?#]+)/)?.[1]
+  const url = handle ? `https://cdn.filestackcontent.com/${handle}` : done.url
+  return { host: "up1", url, duration: "Permanente" }
 }
 
 const hosts = {

@@ -2,7 +2,7 @@ import { spawn } from "child_process"
 import { randomBytes } from "crypto"
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "fs"
 import { tmpdir } from "os"
-import { join } from "path"
+import { join, resolve } from "path"
 import webp from "node-webpmux"
 import { downloadMediaMessage } from "baileys"
 
@@ -50,7 +50,7 @@ function runFfmpeg(args) {
 }
 
 async function stickerToMp4(buffer, audioBuffer) {
-  const dir = join(tmpdir(), `tovideo_${randomBytes(6).toString("hex")}`)
+  const dir = resolve(tmpdir(), `tovideo_${randomBytes(6).toString("hex")}`)
   mkdirSync(dir, { recursive: true })
   const outMp4 = join(dir, "out.mp4")
 
@@ -68,16 +68,16 @@ async function stickerToMp4(buffer, audioBuffer) {
       const buffers = await img.demux({ buffers: true })
       const lines = []
       for (let i = 0; i < buffers.length; i++) {
-        const pngPath = join(dir, `f${i}.png`)
+        const name = `f${i}.png`
+        const pngPath = join(dir, name)
         const webpPath = join(dir, `f${i}.webp`)
         writeFileSync(webpPath, buffers[i])
         await runFfmpeg(["-i", webpPath, "-frames:v", "1", pngPath])
         const dur = Math.max((frames[i]?.delay || 40) / 1000, 0.02)
-        lines.push(`file '${pngPath.replace(/'/g, "'\\''")}'`, `duration ${dur}`)
+        lines.push(`file '${name}'`, `duration ${dur}`)
       }
       if (buffers.length) {
-        const lastPng = join(dir, `f${buffers.length - 1}.png`)
-        lines.push(`file '${lastPng.replace(/'/g, "'\\''")}'`)
+        lines.push(`file 'f${buffers.length - 1}.png'`)
       }
       const listPath = join(dir, "frames.txt")
       writeFileSync(listPath, lines.join("\n"))

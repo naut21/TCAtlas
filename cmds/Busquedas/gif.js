@@ -91,7 +91,8 @@ export default {
             name: "quick_reply",
             buttonParamsJson: JSON.stringify({
               display_text: "Siguiente",
-              id: `${p}gif --next ${token}`
+              id: `${p}gif --next ${token}`,
+              icon: "REVIEW"
             })
           }]
         : []

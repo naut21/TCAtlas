@@ -98,7 +98,7 @@ export default {
       ["Node", process.version]
     ]
     const maxStatusLabel = statusRows.reduce((max, [k]) => Math.max(max, k.length), 0)
-    const status = `乂  *S T A T U S*  🍂
+    const status = `    乂  *S T A T U S*  🍂
 
 ${statusRows.map(([k, v]) => `\`▸ ${k.padEnd(maxStatusLabel, " ")} ::\` ${v}`).join("\n")}`
 

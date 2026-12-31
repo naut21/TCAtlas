@@ -1,4 +1,10 @@
-function pickUnique(lists, limit) {
+import { randomBytes } from "crypto"
+import { generateWAMessageFromContent, prepareWAMessageMedia } from "baileys"
+
+const TTL = 15 * 60 * 1000
+const sessions = new Map()
+
+function pickUnique(lists) {
   const seen = new Set()
   const pool = []
   for (const list of lists) {
@@ -15,39 +21,102 @@ function pickUnique(lists, limit) {
     const j = Math.floor(Math.random() * (i + 1))
     ;[pool[i], pool[j]] = [pool[j], pool[i]]
   }
-  return pool.slice(0, limit)
+  return pool
+}
+
+function saveSession(query, list) {
+  const token = randomBytes(4).toString("hex")
+  sessions.set(token, { query, list, idx: 0, exp: Date.now() + TTL })
+  if (sessions.size > 100) sessions.delete(sessions.keys().next().value)
+  return token
+}
+
+function nextSession(token) {
+  const s = sessions.get(token)
+  if (!s || s.exp < Date.now()) {
+    sessions.delete(token)
+    return null
+  }
+  s.idx = (s.idx + 1) % s.list.length
+  s.exp = Date.now() + TTL
+  return s
 }
 
 export default {
   command: ["gif"],
   help: ["Gif"],
   desc: ["Busca GIFs variados en Giphy y Tenor."],
-  usage: ["<búsqueda> [1-6]"],
+  usage: ["<búsqueda>"],
   run: async ({ m, sock, text, usedPrefix = "." }) => {
     const p = usedPrefix || "."
-    const usage = `🍂 Ingresa lo que deseas buscar en GIF.\n\n*Uso:* \`${p}gif <búsqueda> [1-6]\`\n> Ej: \`${p}gif cat\``
-    let raw = text.trim()
-    if (!raw) return m.reply(usage)
+    const raw = text.trim()
+    if (!raw) {
+      return m.reply(`🍂 Ingresa lo que deseas buscar en GIF.\n\n*Uso:* \`${p}gif <búsqueda>\`\n> Ej: \`${p}gif cat\``)
+    }
 
-    const countMatch = raw.match(/\s+(\d+)$/)
-    const count = countMatch ? Math.min(Math.max(Number(countMatch[1]), 1), 6) : 6
-    const query = countMatch ? raw.slice(0, -countMatch[0].length).trim() : raw
-    if (!query) return m.reply(usage)
+    const nextMatch = raw.match(/^--next\s+([a-f0-9]+)$/i)
+    let token, session
 
     m.react("⏳").catch(() => {})
     try {
-      const results = await Promise.allSettled([api.search.giphy(query), api.search.tenor(query)])
-      const lists = results
-        .filter((r) => r.status === "fulfilled" && Array.isArray(r.value?.gifs))
-        .map((r) => r.value.gifs)
-      const list = pickUnique(lists, count)
-      if (!list.length) return m.reply("🍂 No se encontraron GIFs.")
-
-      const title = `🌿 *GIF:* ${query}`
-      for (let i = 0; i < list.length; i++) {
-        const caption = i === 0 ? title : undefined
-        await sock.sendMessage(m.chat, { video: { url: list[i].url }, gifPlayback: true, caption }, { quoted: m.raw })
+      if (nextMatch) {
+        token = nextMatch[1]
+        session = nextSession(token)
+        if (!session) {
+          m.react("🍂").catch(() => {})
+          return m.reply(`🍂 Esta búsqueda expiró. Usa \`${p}gif <búsqueda>\` de nuevo.`)
+        }
+      } else {
+        const results = await Promise.allSettled([api.search.giphy(raw), api.search.tenor(raw)])
+        const lists = results
+          .filter((r) => r.status === "fulfilled" && Array.isArray(r.value?.gifs))
+          .map((r) => r.value.gifs)
+        const list = pickUnique(lists)
+        if (!list.length) {
+          m.react("🍂").catch(() => {})
+          return m.reply("🍂 No se encontraron GIFs.")
+        }
+        token = saveSession(raw, list)
+        session = sessions.get(token)
       }
+
+      const item = session.list[session.idx]
+      const { videoMessage } = await prepareWAMessageMedia(
+        { video: { url: item.url }, gifPlayback: true },
+        { upload: sock.waUploadToServer }
+      )
+
+      const buttons = session.list.length > 1
+        ? [{
+            name: "quick_reply",
+            buttonParamsJson: JSON.stringify({
+              display_text: "Siguiente",
+              id: `${p}gif --next ${token}`
+            })
+          }]
+        : []
+
+      const waMsg = generateWAMessageFromContent(m.chat, {
+        interactiveMessage: {
+          header: { title: "", hasMediaAttachment: true, videoMessage },
+          body: { text: `🌿 *GIF:* ${session.query} (${session.idx + 1}/${session.list.length})` },
+          footer: { text: cf.bot_name },
+          nativeFlowMessage: { buttons }
+        }
+      }, { userJid: sock.user.id, quoted: m.raw })
+
+      await sock.relayMessage(m.chat, waMsg.message, {
+        messageId: waMsg.key.id,
+        additionalNodes: [{
+          tag: "biz",
+          attrs: {},
+          content: [{
+            tag: "interactive",
+            attrs: { type: "native_flow", v: "1" },
+            content: [{ tag: "native_flow", attrs: { v: "9", name: "mixed" } }]
+          }]
+        }]
+      })
       m.react("✅").catch(() => {})
     } catch (e) {
       m.react("🍂").catch(() => {})

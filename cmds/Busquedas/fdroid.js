@@ -3,9 +3,18 @@ export default {
   help: ["Fdroid"],
   desc: ["Busca aplicaciones en F-Droid."],
   usage: "<app>",
-  run: async ({ m, text }) => {
+  run: async ({ m, text, usedPrefix = "." }) => {
+    const p = usedPrefix || "."
     const query = text.trim()
-    if (!query) return m.reply("🍂 Ingresa el nombre de una aplicación para buscar en F-Droid.")
+    if (!query) {
+      return m.reply(
+        `\`乂 F-Droid Search\` 🍂\n\n` +
+        `- *Uso ::* \`${p}fdroid <nombre de app>\`\n` +
+        `- *Alias ::* \`${p}fds\`, \`${p}fdroidsearch\`\n` +
+        `- *Ejemplo ::* \`${p}fdroid termux\`\n\n` +
+        `> ${cf.bot_name}`
+      )
+    }
 
     m.react("⏳").catch(() => {})
     try {

@@ -9,7 +9,7 @@ const pickDlUrl = (data) => data?.videos?.high || data?.videos?.low || data?.dl_
 
 export default {
   command: ["xvideos", "xv", "xvid"],
-  help: ["xvideos"],
+  help: ["Xvideos"],
   desc: ["Busca y descarga un vídeo de XVideos."],
   run: async ({ m, msg, sock, text }) => {
     const input = text?.trim()

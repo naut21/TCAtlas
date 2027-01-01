@@ -40,7 +40,7 @@ export default {
     m.react("⏳").catch(() => {})
     try {
       const buffer = await downloadMediaMessage({ key: target.key, message: target.message }, "buffer", {}, { reuploadRequest: sock.updateMediaMessage })
-      const isVideoWithAudio = target.type === "videoMessage" && !/gif/i.test(mediaMsg?.mimetype || "")
+      const isVideoWithAudio = target.type === "videoMessage" && !mediaMsg?.gifPlayback
 
       const [rawSticker, sound] = await Promise.all([
         target.type === "stickerMessage" ? buffer : toWebp(buffer, mediaMsg?.mimetype || ""),
@@ -114,19 +114,21 @@ async function toWebp(buffer, mimetype) {
     }
 
     const presets = [
-      { size: 512, fps: 15, q: 65, t: 6 },
-      { size: 400, fps: 13, q: 52, t: 6 },
-      { size: 320, fps: 12, q: 42, t: 5 }
+      { size: 512, fps: 15, q: 60 },
+      { size: 400, fps: 12, q: 45 },
+      { size: 320, fps: 10, q: 35 },
+      { size: 256, fps: 8, q: 25 },
+      { size: 200, fps: 6, q: 15 }
     ]
 
     let out
     for (const p of presets) {
       await ffmpeg([
-        "-i", input, "-t", String(p.t),
+        "-i", input, "-t", String(MAX_SECONDS),
         "-vcodec", "libwebp",
-        "-vf", `scale=${p.size}:${p.size}:force_original_aspect_ratio=decrease:flags=lanczos,fps=${p.fps},pad=${p.size}:${p.size}:-1:-1:color=0x00000000`,
-        "-lossless", "0", "-q:v", String(p.q), "-compression_level", "3",
-        "-preset", "default", "-loop", "0", "-an", "-vsync", "0",
+        "-vf", `fps=${p.fps},scale=${p.size}:${p.size}:force_original_aspect_ratio=decrease:flags=lanczos,pad=${p.size}:${p.size}:-1:-1:color=0x00000000`,
+        "-lossless", "0", "-q:v", String(p.q), "-compression_level", "4",
+        "-loop", "0", "-an", "-vsync", "0",
         output
       ])
       out = readFileSync(output)

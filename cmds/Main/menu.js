@@ -9,6 +9,7 @@ const categoryIcons = {
   busquedas: "🌾",
   grupos: "🌳",
   herramientas: "🌱",
+  reacciones: "🍁",
   subbots: "🪵",
   stickers: "🍃",
   general: "🌿"

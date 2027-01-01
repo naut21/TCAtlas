@@ -9,8 +9,7 @@ export default {
     "angry", "enojarse", "baka", "tonto", "bite", "morder", "bleh", "blowkiss", "blush", "sonrojarse",
     "bonk", "bored", "aburrido", "carry", "cargar", "clap", "aplaudir", "confused", "confundido",
     "cry", "llorar", "cuddle", "acurrucar", "dance", "bailar", "facepalm", "feed", "alimentar",
-    "handhold", "handshake", "happy", "feliz", "highfive", "hug", "abrazar", "kabedon",
-    "kick", "patear", "kiss", "besar", "lappillow", "laugh", "reir", "lurk", "nod", "asentir",
+    "handhold", "handshake", "happy", "feliz", "highfive", "hug", "abrazar", "kabedon", "patear", "kiss", "besar", "lappillow", "laugh", "reir", "lurk", "nod", "asentir",
     "nom", "comer", "nope", "nya", "pat", "acariciar", "peck", "poke", "picar", "pout", "puchero",
     "punch", "golpear", "run", "correr", "salute", "shake", "shocked", "shoot", "disparar",
     "shrug", "sip", "slap", "bofetada", "sleep", "dormir", "smile", "sonreir", "smug", "presumir",
@@ -20,7 +19,7 @@ export default {
   help: [
     "Angry", "Baka", "Bite", "Bleh", "Blowkiss", "Blush", "Bonk", "Bored", "Carry", "Clap",
     "Confused", "Cry", "Cuddle", "Dance", "Facepalm", "Feed", "Handhold", "Handshake", "Happy",
-    "Highfive", "Hug", "Kabedon", "Kick", "Kiss", "Lappillow", "Laugh", "Lurk", "Nod", "Nom",
+    "Highfive", "Hug", "Kabedon", "Kiss", "Lappillow", "Laugh", "Lurk", "Nod", "Nom",
     "Nope", "Nya", "Pat", "Peck", "Poke", "Pout", "Punch", "Run", "Salute", "Shake", "Shocked",
     "Shoot", "Shrug", "Sip", "Slap", "Sleep", "Smile", "Smug", "Spin", "Stare", "Tableflip",
     "Teehee", "Think", "Thumbsup", "Tickle", "Wag", "Wave", "Wink", "Yawn", "Yeet"
@@ -48,7 +47,6 @@ export default {
     "Choca los cinco.",
     "Da un abrazo.",
     "Hace un kabedon.",
-    "Da una patada.",
     "Da un beso.",
     "Se recuesta en el regazo.",
     "Se ríe.",

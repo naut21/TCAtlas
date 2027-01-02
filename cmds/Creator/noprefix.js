@@ -7,6 +7,7 @@ export default {
   usage: "on | off",
   creator: true,
   run: async ({ m, msg, sock, args, usedPrefix = "." }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const mode = (args[0] || "").toLowerCase()
     const p = usedPrefix || "."
 
@@ -21,7 +22,7 @@ export default {
 - *Activar ::* \`${p}noprefix on\`
 - *Desactivar ::* \`${p}noprefix off\`
 
-> ${cf.bot_name}`
+> ${botName}`
         },
         { quoted: msg.raw }
       )
@@ -37,7 +38,7 @@ export default {
 - *Estado ::* ${enabled ? "Activado" : "Desactivado"}
 - *Por ::* @${msg.sender.split("@")[0]}
 
-> ${cf.bot_name}`,
+> ${botName}`,
         mentions: [msg.sender]
       },
       { quoted: msg.raw }

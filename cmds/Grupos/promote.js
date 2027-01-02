@@ -8,6 +8,7 @@ export default {
   admin: true,
   botAdmin: true,
   run: async ({ m, msg, sock, participants }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const target = msg.mentionedJid?.[0] || msg.quoted?.sender
     if (!target) {
       m.react("🍂").catch(() => {})
@@ -48,7 +49,7 @@ export default {
 - *Usuario ::* @${user.id.split("@")[0]}
 - *Por ::* @${msg.sender.split("@")[0]}
 
-> ${cf.bot_name}`,
+> ${botName}`,
         mentions: [user.id, msg.sender]
       },
       { quoted: msg.raw }

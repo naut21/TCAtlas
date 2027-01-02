@@ -17,6 +17,7 @@ export default {
   usage: "<#hex | color | off | imagen>",
   admin: true,
   run: async ({ m, msg, sock, args, usedPrefix = ".", command = "settheme" }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const arg = (args[0] || "").toLowerCase()
     const imgSrc = msg.type === "imageMessage" ? msg : msg.quoted?.type === "imageMessage" ? msg.quoted : null
 
@@ -31,7 +32,7 @@ export default {
 - *Estado ::* Fondo por defecto
 - *Por ::* @${msg.sender.split("@")[0]}
 
-> ${cf.bot_name}`,
+> ${botName}`,
           mentions: [msg.sender]
         },
         { quoted: msg.raw }
@@ -57,7 +58,7 @@ export default {
 - *Fondo ::* Imagen aplicada${dim !== undefined ? `\n- *Oscuridad ::* ${Math.round(dim * 100)}%` : ""}
 - *Por ::* @${msg.sender.split("@")[0]}
 
-> ${cf.bot_name}`,
+> ${botName}`,
           mentions: [msg.sender]
         },
         { quoted: msg.raw }
@@ -77,7 +78,7 @@ export default {
 - *Imagen ::* _Responde a una imagen_ \`${usedPrefix}${command} [0-1]\`
 - *Quitar ::* \`${usedPrefix}${command} off\`
 
-> ${cf.bot_name}`
+> ${botName}`
         },
         { quoted: msg.raw }
       )
@@ -95,7 +96,7 @@ export default {
 - *Color ::* \`${hex}\`
 - *Por ::* @${msg.sender.split("@")[0]}
 
-> ${cf.bot_name}`,
+> ${botName}`,
         mentions: [msg.sender]
       },
       { quoted: msg.raw }

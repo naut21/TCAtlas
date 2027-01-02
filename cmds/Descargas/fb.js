@@ -11,6 +11,7 @@ export default {
   help: ["Facebook"],
   desc: ["Descarga videos o imágenes de Facebook."],
   run: async ({ m, msg, sock, text }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const input = text?.trim()
     if (!input || !isUrl(input)) {
       m.react("🍂").catch(() => {})
@@ -31,7 +32,7 @@ export default {
 - *Type ::* ${media.kind}
 - *URL ::* ${input}
 
-> ${cf.bot_name}`
+> ${botName}`
       await sendMedia(sock, msg, result.dl_url, media, info)
       m.react("✅").catch(() => {})
     } catch (e) {

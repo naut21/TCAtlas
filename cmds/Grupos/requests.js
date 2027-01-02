@@ -6,6 +6,7 @@ export default {
   admin: true,
   botAdmin: true,
   run: async ({ m, msg, sock, args, usedPrefix = ".", command = "requests" }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const requests = await sock.groupMembershipRequests(msg.chat)
     if (!requests.length) {
       m.react("🍂").catch(() => {})
@@ -37,7 +38,7 @@ ${list}
 - *Aprobar ::* \`${usedPrefix}${command} approve all\`
 - *Rechazar ::* \`${usedPrefix}${command} reject 1\`
 
-> ${cf.bot_name}`,
+> ${botName}`,
           mentions: requests.map((r) => r.jid)
         },
         { quoted: msg.raw }
@@ -73,7 +74,7 @@ ${list}
 - *Cantidad ::* ${targets.length}
 - *Por ::* @${msg.sender.split("@")[0]}
 
-> ${cf.bot_name}`,
+> ${botName}`,
         mentions: [msg.sender]
       },
       { quoted: msg.raw }

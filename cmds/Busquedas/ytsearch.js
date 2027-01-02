@@ -4,6 +4,7 @@ export default {
   desc: ["Busca videos en YouTube."],
   usage: ["<búsqueda>"],
   run: async ({ m, sock, text, usedPrefix = "." }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const p = usedPrefix || "."
     const query = text.trim()
     if (!query) {
@@ -21,7 +22,7 @@ export default {
         return `${i + 1}. *${v.title || "Sin título"}*${meta ? `\n  ${meta}` : ""}\n> ${v.url}`
       }).join("\n\n")
 
-      const caption = `\`乂 YouTube Search\` 🌿\n\n${body}\n\n> ${cf.bot_name}`
+      const caption = `\`乂 YouTube Search\` 🌿\n\n${body}\n\n> ${botName}`
       const thumb = list[0]?.thumbnail
       if (thumb) await sock.sendMessage(m.chat, { image: { url: thumb }, caption }, { quoted: m.raw })
       else await m.reply(caption)

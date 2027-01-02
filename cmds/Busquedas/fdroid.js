@@ -3,7 +3,8 @@ export default {
   help: ["Fdroid"],
   desc: ["Busca aplicaciones en F-Droid."],
   usage: "<app>",
-  run: async ({ m, text, usedPrefix = "." }) => {
+  run: async ({ m, sock, text, usedPrefix = "." }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const p = usedPrefix || "."
     const query = text.trim()
     if (!query) {
@@ -21,7 +22,7 @@ export default {
         return `${i + 1}. *${pkg}*\n> ${r.url}`
       }).join("\n\n")
 
-      await m.reply(`\`乂 F-Droid Search\` 🌿\n\n${body}\n\n> ${cf.bot_name}`)
+      await m.reply(`\`乂 F-Droid Search\` 🌿\n\n${body}\n\n> ${botName}`)
       m.react("✅").catch(() => {})
     } catch (e) {
       m.react("🍂").catch(() => {})

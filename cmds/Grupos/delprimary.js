@@ -9,9 +9,11 @@ export default {
   run: async ({ m }) => {
     if (globalThis.claim && !claim(m.id)) return
 
-    if (!primary.del(m.chat)) {
+    const info = await Chat(m.chat)
+    if (!info.system?.primaryBot) {
       return m.reply("🍂 Este grupo no tiene un bot primario establecido.")
     }
+    await Chat(m.chat, "system.primaryBot", "")
     m.react("✅").catch(() => {})
     await m.reply("🌿 Bot primario eliminado. Ahora todos los bots pueden responder en este grupo.")
   }

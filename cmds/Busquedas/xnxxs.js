@@ -5,6 +5,7 @@ export default {
   help: ["Xnxxs"],
   desc: ["Busca vídeos en XNXX y muestra los resultados."],
   run: async ({ m, msg, sock, text }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const input = text?.trim()
     if (!input) {
       m.react("🍂").catch(() => {})
@@ -39,7 +40,7 @@ export default {
 
 ${list}
 
-> ${cf.bot_name}`
+> ${botName}`
 
       await sock.sendMessage(msg.chat, { text: info }, { quoted: msg.raw })
       m.react("✅").catch(() => {})

@@ -11,6 +11,7 @@ export default {
   help: ["Stickers"],
   desc: ["Busca y envía paquetes de stickers."],
   run: async ({ m, msg, sock, text }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const input = text?.trim()
     if (!input) {
       m.react("🍂").catch(() => {})
@@ -38,13 +39,13 @@ export default {
 - *Stickers ::* ${total}
 - *URL ::* ${url}
 
-> ${cf.bot_name}`
+> ${botName}`
 
       await sock.sendMessage(msg.chat, { text: card }, { quoted: msg.raw })
       await sock.sendMessage(msg.chat, {
         stickerPack: {
           name: `${name} - ${author}`,
-          publisher: cf.bot_name,
+          publisher: botName,
           cover,
           stickers
         }

@@ -9,6 +9,7 @@ export default {
   help: ["app"],
   desc: ["Descarga una aplicación de Play Store."],
   run: async ({ m, msg, sock, text }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const input = text?.trim()
     if (!input) {
       m.react("🍂").catch(() => {})
@@ -46,7 +47,7 @@ export default {
 - *Updated ::* ${app.updated || "Desconocido"}
 - *URL ::* ${app.url || url}
 
-> ${cf.bot_name}`
+> ${botName}`
 
       const fileRes = await fetch(app.dl_url, {
         headers: { "User-Agent": "Mozilla/5.0" },

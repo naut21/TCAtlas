@@ -26,12 +26,13 @@ export default {
     if (!inGroup(groupMetadata, targetBot)) {
       return m.reply("🍂 Ese bot no está en este grupo.")
     }
-    if (primary.get(m.chat) === botKey) {
+    const info = await Chat(m.chat)
+    if (info.system?.primaryBot === botKey) {
       return sock.sendMessage(m.chat, { text: `🌿 @${botKey.split("@")[0]} ya es el bot primario de este grupo.`, mentions: [botKey] }, { quoted: m.raw })
     }
 
     targetBot?.groups?.add(m.chat)
-    primary.set(m.chat, botKey)
+    await Chat(m.chat, "system.primaryBot", botKey)
     m.react("✅").catch(() => {})
     await sock.sendMessage(
       m.chat,

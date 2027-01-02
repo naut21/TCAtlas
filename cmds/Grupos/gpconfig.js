@@ -8,6 +8,7 @@ export default {
   admin: true,
   botAdmin: true,
   run: async ({ m, msg, sock, args, usedPrefix = ".", command = "gpconfig" }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const opt = (args[0] || "").toLowerCase()
     const val = (args[1] || "").toLowerCase()
 
@@ -22,7 +23,7 @@ export default {
 - *Estado ::* ${state}
 - *Por ::* @${msg.sender.split("@")[0]}
 
-> ${cf.bot_name}`,
+> ${botName}`,
           mentions: [msg.sender]
         },
         { quoted: msg.raw }
@@ -78,7 +79,7 @@ export default {
 - *Compartir historial ::* \`${usedPrefix}${command} historial admins|todos\`
 - *Temporales ::* \`${usedPrefix}${command} temporal off|24h|7d|90d\`
 
-> ${cf.bot_name}`
+> ${botName}`
       },
       { quoted: msg.raw }
     )

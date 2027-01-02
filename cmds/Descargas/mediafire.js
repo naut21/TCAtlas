@@ -7,6 +7,7 @@ export default {
   help: ["MediaFire"],
   desc: ["Descarga archivos de MediaFire."],
   run: async ({ m, msg, sock, text }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const input = text?.trim()
     if (!input || !isUrl(input)) {
       m.react("🍂").catch(() => {})
@@ -27,7 +28,7 @@ export default {
 - *Type ::* ${result.extension || result.file_type || result.mimetype}
 - *URL ::* ${input}
 
-> ${cf.bot_name}`
+> ${botName}`
       await sock.sendMessage(msg.chat, {
         document: { url: result.dl_url },
         mimetype: result.mimetype || "application/octet-stream",

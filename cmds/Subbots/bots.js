@@ -5,6 +5,7 @@ export default {
   help: ["Bots"],
   desc: ["Muestra los bots y sub-bots conectados."],
   run: async ({ m, sock }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     if (globalThis.claim && !claim(m.id)) return
 
     const me = botJid(sock)
@@ -13,7 +14,7 @@ export default {
       conns.set(me, sock)
     }
 
-    const activePrimary = m.isGroup ? primary.get(m.chat) : undefined
+    const activePrimary = m.isGroup ? (await Chat(m.chat)).system?.primaryBot : undefined
     const mentions = []
     const lines = []
 
@@ -30,7 +31,7 @@ export default {
       `- *Total ::* ${conns.size}\n` +
       `- *Sub-Bots ::* ${subCount()} / ${limit}\n\n` +
       (lines.length ? lines.join("\n") : "_Ninguno_") +
-      `\n\n> ${cf.bot_name}`
+      `\n\n> ${botName}`
 
     await sock.sendMessage(m.chat, { text, mentions }, { quoted: m.raw })
   }

@@ -16,11 +16,18 @@ import figlet from "figlet"
 import gradient from "gradient-string"
 import { load } from "./lib/handler.js"
 import { close as closeCache } from "./lib/cache.js"
-import { closeDb } from "./lib/db.js"
+import { Bot, Chat, User, addDb, initDb, closeDb, muted } from "./lib/db.js"
 import { createSocket } from "./lib/socket.js"
 import { closeSubs, restoreSubs } from "./lib/subbot.js"
 import { logger } from "./lib/logger.js"
 import { config } from "./config.js"
+
+global.Bot = Bot
+global.Chat = Chat
+global.User = User
+global.addDb = addDb
+global.muted = muted
+
 process.env.TMPDIR = './temp';
 const root = path.dirname(fileURLToPath(import.meta.url))
 const sessionDir = path.join(root, "data", "sesion", "session")
@@ -46,11 +53,11 @@ async function openSession() {
   session = undefined
   await fs.promises.mkdir(sessionDir, { recursive: true })
   try {
-    return await useSqliteAuthState({ dbPath: authDb })
+    return await useSqliteAuthState({ dbPath: authDb, driver: "better-sqlite3" })
   } catch {
     await fs.promises.rm(sessionDir, { recursive: true, force: true })
     await fs.promises.mkdir(sessionDir, { recursive: true })
-    return useSqliteAuthState({ dbPath: authDb }).catch(() => useMultiFileAuthState(path.join(sessionDir, "files")))
+    return useSqliteAuthState({ dbPath: authDb, driver: "better-sqlite3" }).catch(() => useMultiFileAuthState(path.join(sessionDir, "files")))
   }
 }
 
@@ -260,4 +267,5 @@ console.log(boxen(`${header}\n${chalk.gray("WhatsApp bot")} ${chalk.dim("•")} 
   titleAlignment: "center"
 }))
 console.log("")
+await initDb(path.join(root, "data", "atlas.db"))
 await start()

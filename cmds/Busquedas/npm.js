@@ -3,7 +3,8 @@ export default {
   help: ["Npm"],
   desc: ["Busca paquetes en NPM."],
   usage: ["<paquete>"],
-  run: async ({ m, text, usedPrefix = "." }) => {
+  run: async ({ m, sock, text, usedPrefix = "." }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const p = usedPrefix || "."
     const query = text.trim()
     if (!query) {
@@ -21,7 +22,7 @@ export default {
         return `${i + 1}. *${r.name}* ${r.latest ? `\`v${r.latest}\`` : ""}${desc}\n> https://www.npmjs.com/package/${r.name}`
       }).join("\n\n")
 
-      await m.reply(`\`乂 NPM Search\` 🌿\n\n${body}\n\n> ${cf.bot_name}`)
+      await m.reply(`\`乂 NPM Search\` 🌿\n\n${body}\n\n> ${botName}`)
       m.react("✅").catch(() => {})
     } catch (e) {
       m.react("🍂").catch(() => {})

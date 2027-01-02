@@ -5,6 +5,7 @@ export default {
   admin: true,
   botAdmin: true,
   run: async ({ m, msg, sock }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     await sock.groupSettingUpdate(msg.chat, "not_announcement")
     m.react("✅").catch(() => {})
     await sock.sendMessage(
@@ -15,7 +16,7 @@ export default {
 - *Estado ::* Abierto para todos
 - *Por ::* @${msg.sender.split("@")[0]}
 
-> ${cf.bot_name}`,
+> ${botName}`,
         mentions: [msg.sender]
       },
       { quoted: msg.raw }

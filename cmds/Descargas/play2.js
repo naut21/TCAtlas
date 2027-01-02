@@ -8,6 +8,7 @@ export default {
   help: ["Play2"],
   desc: ["Descarga video de YouTube por nombre o enlace."],
   run: async ({ m, msg, sock, text }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const input = text?.trim()
     if (!input) {
       m.react("🍂").catch(() => {})
@@ -27,7 +28,7 @@ export default {
 - *Artist ::* ${video.author?.name || "Desconocido"}
 - *URL ::* ${video.url}
 
-> ${cf.bot_name}`
+> ${botName}`
 
       await sock.sendMessage(msg.chat, {
         image: { url: video.thumbnail || video.image },

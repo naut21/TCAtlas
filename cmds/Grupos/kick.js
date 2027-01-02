@@ -15,6 +15,7 @@ export default {
   admin: true,
   botAdmin: true,
   run: async ({ m, msg, sock, args, usedPrefix = ".", command = "kick", groupMetadata, participants }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const creators = [config.creator]
       .flat()
       .filter(Boolean)
@@ -59,7 +60,7 @@ export default {
 
 ${list}
 
-> ${cf.bot_name}`,
+> ${botName}`,
             mentions: matched.map((p) => p.id)
           },
           { quoted: msg.raw }
@@ -94,7 +95,7 @@ ${list}
 - *Expulsados ::* ${removed} / ${victims.length}
 - *Por ::* @${msg.sender.split("@")[0]}
 
-> ${cf.bot_name}`,
+> ${botName}`,
           mentions: [msg.sender]
         },
         { quoted: msg.raw }
@@ -133,7 +134,7 @@ ${list}
 - *Usuario ::* @${user.id.split("@")[0]}
 - *Por ::* @${msg.sender.split("@")[0]}
 
-> ${cf.bot_name}`,
+> ${botName}`,
         mentions: [user.id, msg.sender]
       },
       { quoted: msg.raw }

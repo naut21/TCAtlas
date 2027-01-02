@@ -9,6 +9,7 @@ export default {
   help: ["Pornhub"],
   desc: ["Busca y descarga un vídeo de Pornhub."],
   run: async ({ m, msg, sock, text }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const input = text?.trim()
     if (!input) {
       m.react("🍂").catch(() => {})
@@ -56,7 +57,7 @@ export default {
 - *Quality ::* 480p
 - *URL ::* ${pageUrl}
 
-> ${cf.bot_name}`
+> ${botName}`
 
       const videoRes = await fetch(dlUrl, {
         headers: { "User-Agent": "Mozilla/5.0" },

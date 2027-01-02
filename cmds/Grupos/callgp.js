@@ -22,6 +22,7 @@ export default {
   usage: "[next] (responde a audio/video)",
   group: true,
   run: async ({ m, msg, sock, args, usedPrefix = ".", participants }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const p = usedPrefix || "."
     const isNext = /^(next|skip|sig|siguiente)$/i.test(args[0] || "")
     const q = msg.quoted
@@ -66,7 +67,7 @@ export default {
 - *Acción ::* Saltando al siguiente
 - *En lista ::* \`${active.queue.length}\`
 
-> ${cf.bot_name}`
+> ${botName}`
         },
         { quoted: msg.raw }
       )
@@ -144,7 +145,7 @@ export default {
 - *Posición ::* #${active.queue.length}
 - *Saltar ya ::* \`${p}callgp next\`
 
-> ${cf.bot_name}`
+> ${botName}`
               },
               { quoted: msg.raw }
             )
@@ -241,7 +242,7 @@ export default {
 - *Tipo ::* ${isVideo ? "Videollamada" : "Llamada"} (\`${isVideo ? "video" : "audio"}\`)
 - *Agregar a lista ::* _Responde a otro archivo con_ \`${p}callgp\`
 
-> ${cf.bot_name}`
+> ${botName}`
         },
         { quoted: msg.raw }
       )

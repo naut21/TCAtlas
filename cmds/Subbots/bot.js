@@ -7,6 +7,7 @@ export default {
   usage: "on | off",
   allowMuted: true,
   run: async ({ m, sock, command, args, usedPrefix = "." }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     if (sock.main || !sock.subId) {
       if (!m.isGroup) return m.reply("🍂 Este comando solo funciona en un *Sub-Bot*.")
       return
@@ -24,7 +25,7 @@ export default {
         `- *Chat ::* ${isOff ? "Apagado" : "Encendido"}\n` +
         `- *Encender ::* \`${p}bot on\`\n` +
         `- *Apagar ::* \`${p}bot off\`\n\n` +
-        `> ${cf.bot_name}`
+        `> ${botName}`
       )
     }
 

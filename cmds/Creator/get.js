@@ -8,7 +8,6 @@ const MAX_DOWNLOAD_BYTES = 250 * 1024 * 1024
 const MAX_MEDIA_INLINE_BYTES = 100 * 1024 * 1024
 const MAX_TEXT_LEN = 65000
 const DEFAULT_TIMEOUT = 300000
-const botName = globalThis.cf?.bot_name || "𝚃𝙲 // 𝙰𝚃𝙻𝙰𝚂"
 
 export default {
   command: ["get", "fetch"],
@@ -17,6 +16,7 @@ export default {
   usage: "<url> [-info] [-H Header: Valor]",
   creator: true,
   run: async ({ m, msg, sock, text, usedPrefix = ".", command = "get" }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const raw = String(text || "").trim()
     if (!raw) {
       m.react("🍂").catch(() => {})
@@ -51,7 +51,7 @@ export default {
     m.react("⏳").catch(() => {})
     try {
       if (info) {
-        await sendInfo({ msg, sock, url, headers })
+        await sendInfo({ msg, sock, url, headers, botName })
         return m.react("✅").catch(() => {})
       }
 
@@ -86,7 +86,7 @@ export default {
       if (size && size > MAX_DOWNLOAD_BYTES) {
         m.react("🍂").catch(() => {})
         return sock.sendMessage(msg.chat, {
-          text: formatTooLarge({ url, res, contentType, fileName, size })
+          text: formatTooLarge({ url, res, contentType, fileName, size, botName })
         }, { quoted: msg.raw })
       }
 
@@ -176,7 +176,7 @@ export default {
   }
 }
 
-async function sendInfo({ msg, sock, url, headers }) {
+async function sendInfo({ msg, sock, url, headers, botName }) {
   let res = null
   try {
     res = await fetch(url, {
@@ -428,7 +428,7 @@ function formatBytes(bytes) {
   return `${value >= 10 || i === 0 ? value.toFixed(0) : value.toFixed(1)} ${units[i]}`
 }
 
-function formatTooLarge({ url, res, contentType, fileName, size }) {
+function formatTooLarge({ url, res, contentType, fileName, size, botName }) {
   return [
     `\`乂 URL Fetch 🪴\``,
     "",

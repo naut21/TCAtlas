@@ -16,6 +16,7 @@ export default {
   help: ["TikTok"],
   desc: ["Descarga videos de TikTok."],
   run: async ({ m, msg, sock, text }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const input = text?.trim()
     if (!input || !isUrl(input)) {
       m.react("🍂").catch(() => {})
@@ -38,7 +39,7 @@ export default {
 - *Artist ::* ${result.author?.nickname || result.author?.unique_id || "Desconocido"}
 - *URL ::* ${input}
 
-> ${cf.bot_name}`
+> ${botName}`
 
       await sock.sendMessage(msg.chat, {
         video: { url: videoUrl },

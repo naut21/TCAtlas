@@ -7,6 +7,7 @@ export default {
   help: ["Spotify"],
   desc: ["Descarga audio de Spotify por nombre o enlace."],
   run: async ({ m, msg, sock, text }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const input = text?.trim()
     if (!input) {
       m.react("🍂").catch(() => {})
@@ -27,7 +28,7 @@ export default {
 - *Artist ::* ${result.artist || "Desconocido"}
 - *URL ::* ${result.spotifyUrl || url}
 
-> ${cf.bot_name}`
+> ${botName}`
 
       if (result.image) {
         await sock.sendMessage(msg.chat, {

@@ -40,6 +40,7 @@ export default {
   desc: ["Muestra todos los comandos disponibles."],
   run: async ({ m, msg, sock, usedPrefix = "." }) => {
     m.react("🪴").catch(() => {})
+    const { name: botName, image: botImage } = await Bot(sock.user.id.split(":")[0])
 
     const sender = String(msg.sender || m.sender || "")
     const userTag = sender.split("@")[0].split(":")[0]
@@ -93,7 +94,6 @@ export default {
     const statusRows = [
       ["Uptime", uptime],
       ["Commands", total],
-      //["Type", "Bot (Main)"],
       ["DB", "SQLite"],
       ["Prefix", `[ ${usedPrefix} ]`],
       ["RAM Process", ramUsage],
@@ -106,10 +106,10 @@ export default {
 
 ${statusRows.map(([k, v]) => `\`▸ ${k.padEnd(maxStatusLabel, " ")} ::\` ${v}`).join("\n")}`
 
-    const menu = `*ᯓ 🍁 𖥻 ׁHola @${userTag}, soy ${config.bot_name} un bot de WhatsApp en desarrollo. ${getGreeting()} !*\n`
+    const menu = `*ᯓ 🍁 𖥻 ׁHola @${userTag}, soy ${botName} un bot de WhatsApp en desarrollo. ${getGreeting()} !*\n`
 
     const { imageMessage } = await prepareWAMessageMedia(
-      { image: { url: config.bot_image } },
+      { image: { url: botImage } },
       { upload: sock.waUploadToServer }
     )
 
@@ -138,7 +138,7 @@ ${statusRows.map(([k, v]) => `\`▸ ${k.padEnd(maxStatusLabel, " ")} ::\` ${v}`)
                 title: "\u0000",
                 sections: [
                   {
-                    title: config.bot_name,
+                    title: botName,
                     highlight_label: "🪴",
                     rows: [{ title: "Ser Subbot", id: ".code" }]
                   }
@@ -166,7 +166,7 @@ ${statusRows.map(([k, v]) => `\`▸ ${k.padEnd(maxStatusLabel, " ")} ::\` ${v}`)
           ],
           messageParamsJson: JSON.stringify({
             limited_time_offer: {
-              text: config.bot_name,
+              text: botName,
               url: config.api
             }
           })

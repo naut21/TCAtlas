@@ -6,6 +6,7 @@ export default {
   admin: true,
   botAdmin: true,
   run: async ({ m, msg, sock }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const src = msg.type === "imageMessage" ? msg : msg.quoted?.type === "imageMessage" ? msg.quoted : null
     if (!src) {
       m.react("🍂").catch(() => {})
@@ -29,7 +30,7 @@ export default {
 
 - *Por ::* @${msg.sender.split("@")[0]}
 
-> ${cf.bot_name}`,
+> ${botName}`,
         mentions: [msg.sender]
       },
       { quoted: msg.raw }

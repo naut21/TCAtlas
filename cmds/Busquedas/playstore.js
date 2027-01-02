@@ -4,6 +4,7 @@ export default {
   desc: ["Busca aplicaciones en Google Play Store."],
   usage: ["<app>"],
   run: async ({ m, sock, text, usedPrefix = "." }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const p = usedPrefix || "."
     const query = text.trim()
     if (!query) {
@@ -21,7 +22,7 @@ export default {
         return `${i + 1}. *${r.name || "Sin nombre"}*${meta ? ` (${meta})` : ""}\n> ${r.link}`
       }).join("\n\n")
 
-      const caption = `\`乂 Play Store\` 🌿\n\n${body}\n\n> ${cf.bot_name}`
+      const caption = `\`乂 Play Store\` 🌿\n\n${body}\n\n> ${botName}`
       const icon = list[0]?.icon
       if (icon) await sock.sendMessage(m.chat, { image: { url: icon }, caption }, { quoted: m.raw })
       else await m.reply(caption)

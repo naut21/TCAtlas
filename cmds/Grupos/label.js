@@ -5,6 +5,7 @@ export default {
   usage: "<texto | off>",
   admin: true,
   run: async ({ m, msg, sock, text, usedPrefix = ".", command = "label" }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const raw = text?.trim()
     if (!raw) {
       m.react("🍂").catch(() => {})
@@ -16,7 +17,7 @@ export default {
 - *Cambiar ::* \`${usedPrefix}${command} Mi etiqueta\`
 - *Quitar ::* \`${usedPrefix}${command} off\`
 
-> ${cf.bot_name}`
+> ${botName}`
         },
         { quoted: msg.raw }
       )
@@ -34,7 +35,7 @@ export default {
 - *Etiqueta ::* ${clear ? "_Eliminada_" : value}
 - *Por ::* @${msg.sender.split("@")[0]}
 
-> ${cf.bot_name}`,
+> ${botName}`,
         mentions: [msg.sender]
       },
       { quoted: msg.raw }

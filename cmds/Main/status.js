@@ -6,6 +6,7 @@ export default {
   help: ["Status"],
   desc: ["Muestra el uso de recursos del bot."],
   run: async ({ m, msg, sock }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     m.react("⏳").catch(() => {})
     try {
       const start = Date.now()
@@ -39,7 +40,7 @@ export default {
 - *Respuesta ::* ${ping} ms
 - *Uptime ::* ${formatUptime(process.uptime())}
 
-> ${cf.bot_name}`
+> ${botName}`
 
       await sock.sendMessage(msg.chat, { text, edit: sent.key })
       m.react("✅").catch(() => {})

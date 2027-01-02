@@ -17,6 +17,7 @@ export default {
   help: ["Sticker"],
   desc: ["Convierte imágenes, videos, gifs o stickers a sticker (conserva audio)."],
   run: async ({ m, msg, sock, text, usedPrefix = ".", command = "s" }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const target = types.has(msg.type) ? msg : (types.has(msg.quoted?.type) ? msg.quoted : null)
     if (!target) {
       m.react("🍂").catch(() => {})

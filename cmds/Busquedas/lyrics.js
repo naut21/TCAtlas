@@ -3,7 +3,8 @@ export default {
   help: ["Lyrics"],
   desc: ["Busca la letra de una canción."],
   usage: "<canción>",
-  run: async ({ m, text, usedPrefix = "." }) => {
+  run: async ({ m, sock, text, usedPrefix = "." }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const p = usedPrefix || "."
     const query = text.trim()
     if (!query) {
@@ -21,7 +22,7 @@ export default {
         res.duration ? `- *Duration ::* ${res.duration}` : ""
       ].filter(Boolean).join("\n")
 
-      await m.reply(`${header}\n\n${res.lyrics.trim()}\n\n> ${cf.bot_name}`)
+      await m.reply(`${header}\n\n${res.lyrics.trim()}\n\n> ${botName}`)
       m.react("✅").catch(() => {})
     } catch (e) {
       m.react("🍂").catch(() => {})

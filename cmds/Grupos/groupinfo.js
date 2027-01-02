@@ -4,6 +4,7 @@ export default {
   desc: ["Muestra la información del grupo."],
   group: true,
   run: async ({ m, msg, sock, groupMetadata, participants }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const admins = participants.filter((p) => p.admin)
     const owner = groupMetadata?.owner
     const created = groupMetadata?.creation
@@ -24,7 +25,7 @@ export default {
 *Administradores*
 ${adminList}${groupMetadata?.desc ? `\n\n*Descripción*\n> ${groupMetadata.desc.replace(/\n/g, "\n> ")}` : ""}
 
-> ${cf.bot_name}`
+> ${botName}`
 
     m.react("🪴").catch(() => {})
     const pp = await sock.profilePictureUrl(msg.chat, "image").catch(() => null)

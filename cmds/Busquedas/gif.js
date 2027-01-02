@@ -7,6 +7,7 @@ export default {
   desc: ["Busca GIFs variados en Giphy y Tenor."],
   usage: ["<búsqueda>"],
   run: async ({ m, sock, text, usedPrefix = "." }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const p = usedPrefix || "."
     const raw = text.trim()
     if (!raw) {
@@ -60,7 +61,7 @@ export default {
         interactiveMessage: {
           header: { title: "", hasMediaAttachment: true, videoMessage },
           body: { text: `🌿 *GIF:* ${session.query} (${session.idx + 1}/${session.list.length})` },
-          footer: { text: cf.bot_name },
+          footer: { text: botName },
           nativeFlowMessage: { buttons }
         }
       }, { userJid: sock.user.id, quoted: m.raw })

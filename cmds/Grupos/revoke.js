@@ -5,6 +5,7 @@ export default {
   admin: true,
   botAdmin: true,
   run: async ({ m, msg, sock }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const code = await sock.groupRevokeInvite(msg.chat)
     m.react("✅").catch(() => {})
     await sock.sendMessage(
@@ -15,7 +16,7 @@ export default {
 - *Por ::* @${msg.sender.split("@")[0]}
 - *Nuevo enlace ::* https://chat.whatsapp.com/${code}
 
-> ${cf.bot_name}`,
+> ${botName}`,
         mentions: [msg.sender]
       },
       { quoted: msg.raw }

@@ -6,6 +6,7 @@ export default {
   admin: true,
   botAdmin: true,
   run: async ({ m, msg, sock, text }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const name = text?.trim()
     if (!name) {
       m.react("🍂").catch(() => {})
@@ -26,7 +27,7 @@ export default {
 - *Nuevo nombre ::* ${name}
 - *Por ::* @${msg.sender.split("@")[0]}
 
-> ${cf.bot_name}`,
+> ${botName}`,
         mentions: [msg.sender]
       },
       { quoted: msg.raw }

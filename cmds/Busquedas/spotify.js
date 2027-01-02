@@ -4,6 +4,7 @@ export default {
   desc: ["Busca canciones en Spotify."],
   usage: "<búsqueda>",
   run: async ({ m, sock, text, usedPrefix = "." }) => {
+    const { name: botName } = await Bot(sock.user.id.split(":")[0])
     const p = usedPrefix || "."
     const query = text.trim()
     if (!query) {
@@ -17,7 +18,7 @@ export default {
       if (!list.length) return m.reply("🍂 No se encontraron resultados en Spotify.")
 
       const body = list.map((r, i) => `${i + 1}. *${r.title || "Sin título"}* — ${r.Artist || r.artist || "Desconocido"}\n> ${r.url}`).join("\n\n")
-      const caption = `\`乂 Spotify Search\` 🌿\n\n${body}\n\n> ${cf.bot_name}`
+      const caption = `\`乂 Spotify Search\` 🌿\n\n${body}\n\n> ${botName}`
       const image = list[0]?.Image || list[0]?.image
 
       if (image) await sock.sendMessage(m.chat, { image: { url: image }, caption }, { quoted: m.raw })

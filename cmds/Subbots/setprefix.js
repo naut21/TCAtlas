@@ -15,24 +15,26 @@ export default {
 
     const me = botJid(sock)
     const p = usedPrefix || "."
-    const current = globalThis.botPrefix?.get(me)
+    const info = await Bot(me)
+    const current = Array.isArray(info.prefix) ? info.prefix : []
+    const defaults = [cf.prefix ?? [".", "#", "/"]].flat().filter(Boolean)
     const next = (args[0] || "").trim()
 
     if (!next) {
-      return m.reply(`🍂 Indica el nuevo prefijo para este sub-bot.\n\n*Actual:* \`${current || ". # /"}\`\n*Uso:* \`${p}setprefix <prefijo | reset>\`\n> Ej: \`${p}setprefix !\``)
+      return m.reply(`🍂 Indica el nuevo prefijo para este sub-bot.\n\n*Actual:* \`${current.join(" ") || defaults.join(" ")}\`\n*Uso:* \`${p}setprefix <prefijo | reset>\`\n> Ej: \`${p}setprefix !\``)
     }
 
     if (["reset", "default", "off"].includes(next.toLowerCase())) {
-      globalThis.botPrefix?.del(me)
+      await Bot(me, "prefix", defaults)
       m.react("✅").catch(() => {})
-      return m.reply("🌿 Prefijo restablecido a `. # /`.")
+      return m.reply(`🌿 Prefijo restablecido a \`${defaults.join(" ")}\`.`)
     }
 
     if (next.length > 5 || /\s/.test(next)) {
       return m.reply("🍂 El prefijo debe tener entre 1 y 5 caracteres sin espacios.")
     }
 
-    globalThis.botPrefix?.set(me, next)
+    await Bot(me, "prefix", [next])
     m.react("✅").catch(() => {})
     await m.reply(`🌿 Prefijo actualizado a \`${next}\`.`)
   }
